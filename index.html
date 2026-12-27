@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f5f0"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="小倉庫"><link rel="manifest" href="manifest.webmanifest">
+<title>小倉庫｜買賣管理</title>
+<style>
+:root{--bg:#f7f5f0;--card:#fff;--ink:#292a28;--muted:#85877f;--line:#e9e7df;--green:#668a70;--greenbg:#edf4ed;--red:#b86e62;--redbg:#fbefec;--gold:#b18b50}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:22px 18px 14px;max-width:900px;margin:auto}h1{font-size:24px;margin:0 0 4px;letter-spacing:.02em}header p{margin:0;color:var(--muted);font-size:13px}
+main{max-width:900px;margin:auto;padding:0 14px 90px}.tabs{display:flex;gap:7px;overflow:auto;padding:8px 0 14px;position:sticky;top:0;background:var(--bg);z-index:5}
+button,.btn{border:0;border-radius:12px;padding:10px 14px;background:#eeece5;color:var(--ink);font:inherit;cursor:pointer}.tabs button{white-space:nowrap;font-size:13px}.tabs button.active{background:var(--ink);color:white}
+.panel{display:none}.panel.active{display:block}.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;margin-bottom:12px;box-shadow:0 2px 8px #24242405}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.muted{color:var(--muted);font-size:12px}.big{font-size:25px;font-weight:700}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{background:#f8f7f3;border-radius:13px;padding:12px}.metric b{display:block;font-size:20px;margin-top:3px}.green{color:var(--green)}.red{color:var(--red)}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);font:inherit;min-width:0}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.primary{background:var(--green);color:white}.danger{background:var(--redbg);color:var(--red)}.small{font-size:12px;padding:7px 10px}
+.item{border-top:1px solid var(--line);padding:12px 0}.item:first-child{border-top:0}.item h3{font-size:15px;margin:0 0 3px}.pill{font-size:11px;background:#f0eee8;padding:3px 8px;border-radius:20px;color:#6f7069}
+.empty{text-align:center;padding:28px 12px;color:var(--muted)}.section-title{font-size:16px;font-weight:700;margin:4px 0 12px}.hidden{display:none!important}
+.notice{background:#f4f0e6;border-radius:12px;padding:11px 12px;color:#756747;font-size:12px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;padding:8px 5px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:500}
+footer{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;border-top:1px solid var(--line);padding:9px 14px calc(9px + env(safe-area-inset-bottom));text-align:center;color:var(--muted);font-size:11px}
+@media(min-width:650px){.metrics{grid-template-columns:repeat(4,1fr)}}
+.series-groups{display:flex;gap:7px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:thin}
+.group-chip{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:12px}
+.group-chip.active{background:var(--greenbg);border-color:var(--green);color:var(--green);font-weight:700}
+.condition-line{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.condition-chip{font-size:11px;border-radius:8px;padding:3px 7px;background:#f5f2eb;color:#716a5d}
+button:active{transform:scale(.98)}
+input,select,textarea,button{touch-action:manipulation}
+
+</style></head>
+<body>
+<header><h1>小倉庫 📦</h1><p>每一款娃娃一個倉庫，進貨、成色、分組、賣出與成本都幫你記好。</p></header>
+<main>
+<nav class="tabs">
+<button class="active" data-tab="home">總覽</button><button data-tab="products">商品倉庫</button><button data-tab="trade">新增交易</button><button data-tab="stats">財務統計</button><button data-tab="backup">備份設定</button>
+</nav>
+<section id="home" class="panel active">
+<div class="notice">統一使用人民幣記帳。每批進貨可分開記錄商品貨款、賣家運費、代購費、國際郵費及其他費用；額外費用會分攤到本批商品並計入平均成本。</div>
+<div class="section-title">目前概況</div><div id="homeMetrics" class="metrics"></div>
+<div class="card"><div class="row"><b>最近交易</b><span class="muted">最新 8 筆</span></div><div id="recent"></div></div>
+<div class="card"><div class="row"><b>庫存提醒</b><span class="muted">目前有庫存的商品</span></div><div id="stockPeek"></div></div>
+</section>
+<section id="products" class="panel">
+<div class="row"><div class="section-title">商品倉庫</div><button class="primary small" onclick="openProduct()">＋ 新增商品</button></div>
+<select id="productCategoryFilter" onchange="renderProducts()" style="margin-bottom:8px"><option value="全部">全部分類</option><option value="角落生物">角落生物</option><option value="其他">其他</option></select><div id="seriesGroups" class="series-groups"></div><input id="productSearch" placeholder="搜尋娃娃名稱、角色或系列…" oninput="renderProducts()">
+<div id="productList" class="card" style="margin-top:10px"></div>
+</section>
+<section id="trade" class="panel">
+<div class="section-title">新增一筆交易</div>
+<div class="card">
+<div class="grid2"><div><label>交易類型</label><select id="txType" onchange="toggleExtra()"><option value="buy">進貨</option><option value="sell">賣出</option></select></div><div><label>交易日期</label><input type="date" id="txDate"></div></div>
+<label>選擇商品倉庫</label><select id="txProduct"></select>
+<div class="grid2"><div><label>數量</label><input type="number" id="txQty" min="1" step="1" placeholder="例如 3"></div><div><label>貨幣</label><select id="txCurrency"><option value="CNY">人民幣 ¥</option></select></div></div>
+<label>這批娃娃的成色</label><select id="txCondition"><option>全新帶牌</option><option>全新無牌</option><option>二手良好</option><option>有瑕疵</option><option>有脏污</option><option>其他</option><option>未分類</option></select>
+<p class="muted">同款娃娃可以分別記錄不同成色。賣出時選擇實際售出的成色，庫存會分開扣除。舊交易沒有成色資料時會歸在「未分類」。</p>
+<label id="priceLabel">商品進價（每件）</label><input type="number" id="txPrice" min="0" step="0.01" placeholder="輸入單價">
+<div id="extraFields"><div class="section-title" style="margin-top:14px">本批額外費用（分開記錄）</div><div class="grid2"><div><label>賣家收取的運費</label><input type="number" id="feeSeller" min="0" step="0.01" value="0"></div><div><label>支付給代購的費用</label><input type="number" id="feeProxy" min="0" step="0.01" value="0"></div><div><label>國際郵費</label><input type="number" id="feeInternational" min="0" step="0.01" value="0"></div><div><label>其他費用</label><input type="number" id="feeOther" min="0" step="0.01" value="0"></div></div><p class="muted">以上費用會各自保留明細，合計後平均分攤到本批每件商品，計入平均成本。</p></div>
+<label>備註（選填）</label><input id="txNote" placeholder="例如：某賣家、訂單編號">
+<div class="actions"><button class="primary" onclick="saveTx()">保存交易</button><button onclick="resetTx()">清空</button></div>
+<div id="txHint" class="muted" style="margin-top:10px"></div>
+</div>
+</section>
+<section id="stats" class="panel">
+<div class="section-title">財務統計</div>
+<div class="card"><div><label>統計範圍</label><select id="statRange" onchange="renderStats()"><option value="week">本週</option><option value="month" selected>本月</option><option value="all">全部期間</option></select></div><div id="statsBody"></div></div>
+<div class="card"><b>每月收支與毛利</b><div id="monthlyTable"></div></div>
+</section>
+<section id="backup" class="panel">
+<div class="section-title">資料與備份</div>
+<div class="card"><b>安卓桌面使用</b><p class="muted">將本套件放到支援 HTTPS 的靜態網站後，用 Chrome 開啟網址，點右上角「⋮」→「新增至主畫面」或「安裝應用程式」，即可從桌面圖示直接開啟。資料仍保存在此裝置的瀏覽器中。</p></div><div class="card"><b>資料儲存方式</b><p class="muted">目前資料保存在這台裝置、這個瀏覽器的本機儲存空間。清除瀏覽器資料或換裝置前，請先匯出備份。</p>
+<div class="actions"><button class="primary" onclick="exportData()">匯出備份 JSON</button><button onclick="document.getElementById('importFile').click()">匯入備份</button><input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)"></div>
+<label>資料筆數</label><div id="dataCounts" class="muted"></div></div>
+<div class="card"><b>核算規則</b><p class="muted">統一使用人民幣記帳。使用移動加權平均成本。每次進貨分別記錄商品貨款、賣家運費、代購費、國際郵費及其他費用；所有進貨費用合計後，按本批數量平均分攤並計入商品成本。賣出時按賣出前的平均成本結轉銷售成本。商品分類為「角落生物」與「其他」。</p></div>
+</section>
+</main><footer>小倉庫 · 請定期匯出備份，保護你的交易紀錄</footer>
+<script>
+const KEY='littleWarehouse_v2';let db=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{products:[],tx:[]}}catch(e){return{products:[],tx:[]}}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function id(){return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function money(n,c){return (c==='CNY'?'¥':'NT$')+Number(n||0).toLocaleString('zh-TW',{minimumFractionDigits:0,maximumFractionDigits:2})}
+function dateNow(){return new Date().toISOString().slice(0,10)}
+document.getElementById('txDate').value=dateNow();
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));if(b.dataset.tab==='stats')renderStats()});
+function openProduct(){let name=prompt('娃娃／商品名稱（例如：睡衣水龍）');if(!name||!name.trim())return;let p={id:id(),name:name.trim(),category:'角落生物',character:'',series:'',created:dateNow()};db.products.push(p);persist();document.getElementById('txProduct').value=p.id;document.querySelector('[data-tab="products"]').click();setTimeout(()=>editProduct(p.id),30)}
+function editProduct(pid){let p=db.products.find(x=>x.id===pid);if(!p)return;let ch=prompt('角色（選填）',p.character||'');if(ch===null)return;let existing=[...new Set(db.products.map(x=>x.series).filter(Boolean))];let hint=existing.length?'\n已有分組：'+existing.join('、'):'\n例如：生肖、水果系列、聖誕節';let se=prompt('系列分組標籤（相同名稱會自動歸為一組）'+hint,p.series||'');if(se===null)return;let cat=prompt('分類：請輸入「角落生物」或「其他」',p.category||'角落生物');if(cat===null)return;p.category=(cat.trim()==='其他'?'其他':'角落生物');p.character=ch.trim();p.series=se.trim();persist()}
+function productStats(pid,c){let ts=db.tx.filter(t=>t.pid===pid&&t.currency===c).sort((a,b)=>a.date.localeCompare(b.date)||a.created-b.created);let qty=0,cost=0,bought=0,sold=0,revenue=0,cogs=0,spent=0;for(let t of ts){if(t.type==='buy'){let batch=t.qty*t.price+t.extra;qty+=t.qty;cost+=batch;bought+=t.qty;spent+=batch}else{let avg=qty>0?cost/qty:0;let out=avg*t.qty;qty-=t.qty;cost-=out;if(Math.abs(qty)<1e-8){qty=0;cost=0}sold+=t.qty;revenue+=t.qty*t.price;cogs+=out}}return{qty,cost,avg:qty?cost/qty:0,bought,sold,revenue,cogs,profit:revenue-cogs,spent}}
+function renderProducts(){
+ let q=(document.getElementById('productSearch').value||'').toLowerCase(),
+ cat=document.getElementById('productCategoryFilter').value,
+ group=document.getElementById('seriesGroupFilter')?.value||'全部';
+ let groups=[...new Set(db.products.map(p=>(p.series||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-TW'));
+ let groupEl=document.getElementById('seriesGroups');
+ groupEl.innerHTML='<button class="group-chip '+(group==='全部'?'active':'')+'" onclick="setSeriesGroup(\'全部\')">全部分組</button>'+groups.map(g=>'<button class="group-chip '+(group===g?'active':'')+'" onclick="setSeriesGroup('+JSON.stringify(g).replace(/"/g,'&quot;')+')">'+esc(g)+' · '+db.products.filter(p=>(p.series||'').trim()===g).length+'</button>').join('');
+ let list=db.products.filter(p=>(cat==='全部'||(p.category||'角落生物')===cat)&&(group==='全部'||(p.series||'').trim()===group)&&(p.name+' '+p.character+' '+p.series).toLowerCase().includes(q));
+ let el=document.getElementById('productList');
+ if(!list.length){el.innerHTML='<div class="empty">找不到符合條件的商品。試試其他分組或搜尋詞。</div>';return}
+ el.innerHTML=list.map(p=>{
+  let a=productStats(p.id,'CNY'), by=conditionStats(p.id);
+  let cond=Object.entries(by).filter(([k,v])=>v>0).map(([k,v])=>'<span class="condition-chip">'+esc(k)+' '+v+'件</span>').join('');
+  return `<div class="item"><div class="row"><div><h3>${esc(p.name)}</h3><div class="muted"><span class="pill">${esc(p.category||'角落生物')}</span> ${esc(p.character||'')}</div>${p.series?`<div style="margin-top:5px"><button class="group-chip" onclick="setSeriesGroup(${JSON.stringify(p.series).replace(/"/g,'&quot;')})"># ${esc(p.series)}</button></div>`:''}</div><span class="pill">累計進貨 ${a.bought} 件</span></div><div class="condition-line">${cond||'<span class="muted">尚無成色庫存紀錄</span>'}</div><div class="grid2" style="margin-top:8px"><div class="metric"><span class="muted">目前庫存</span><b>${a.qty}</b></div><div class="metric"><span class="muted">目前平均成本</span><b>${money(a.avg,'CNY')}</b></div></div><div class="actions"><button class="small" onclick="quickTx('${p.id}','buy')">＋ 進貨</button><button class="small" onclick="quickTx('${p.id}','sell')">− 賣出</button><button class="small" onclick="editProduct('${p.id}')">編輯</button><button class="small danger" onclick="showHistory('${p.id}')">交易明細</button></div></div>`
+ }).join('');
+}
+function setSeriesGroup(g){let el=document.getElementById('seriesGroupFilter');if(!el){el=document.createElement('input');el.type='hidden';el.id='seriesGroupFilter';document.getElementById('seriesGroups').after(el)}el.value=g;renderProducts()}
+function conditionStats(pid){let out={};for(let t of db.tx.filter(t=>t.pid===pid).sort((a,b)=>a.date.localeCompare(b.date)||a.created-b.created)){let c=t.condition||'未分類';out[c]=(out[c]||0)+(t.type==='buy'?t.qty:-t.qty)}return out}
+function quickTx(pid,type){document.querySelector('[data-tab="trade"]').click();document.getElementById('txProduct').value=pid;document.getElementById('txType').value=type;toggleExtra();document.getElementById('txHint').textContent='目前商品：'+db.products.find(p=>p.id===pid).name}
+function toggleExtra(){let buy=document.getElementById('txType').value==='buy';document.getElementById('extraFields').classList.toggle('hidden',!buy);document.getElementById('priceLabel').textContent=buy?'商品進價（每件）':'賣出價格（每件）'}
+function resetTx(){['txQty','txPrice','feeSeller','feeProxy','feeInternational','feeOther','txNote'].forEach(x=>document.getElementById(x).value=['feeSeller','feeProxy','feeInternational','feeOther'].includes(x)?0:'');document.getElementById('txDate').value=dateNow();document.getElementById('txHint').textContent=''}
+function saveTx(){let type=document.getElementById('txType').value,pid=document.getElementById('txProduct').value,qty=Number(document.getElementById('txQty').value),price=Number(document.getElementById('txPrice').value),fees=type==='buy'?{sellerShipping:Number(document.getElementById('feeSeller').value||0),proxy:Number(document.getElementById('feeProxy').value||0),internationalShipping:Number(document.getElementById('feeInternational').value||0),other:Number(document.getElementById('feeOther').value||0)}:{},extra=Object.values(fees).reduce((a,b)=>a+b,0),currency=document.getElementById('txCurrency').value,date=document.getElementById('txDate').value;if(!pid||!db.products.some(p=>p.id===pid))return alert('請先建立並選擇商品倉庫。');if(!date||!Number.isInteger(qty)||qty<=0||!Number.isFinite(price)||price<0||!Number.isFinite(extra)||extra<0||Object.values(fees).some(v=>!Number.isFinite(v)||v<0))return alert('請檢查日期、數量、單價和額外費用。');let s=productStats(pid,currency);let condition=document.getElementById('txCondition').value;if(type==='sell'){let available=conditionStats(pid)[condition]||0;if(qty>available)return alert(`「${condition}」庫存不足！目前只有 ${available} 件。請確認成色或先記錄進貨。`)}db.tx.push({id:id(),pid,type,qty,price,extra,fees,condition,currency,date,note:document.getElementById('txNote').value.trim(),created:Date.now()});persist();alert('交易已保存！');resetTx();document.querySelector('[data-tab="home"]').click()}
+function showHistory(pid){let p=db.products.find(x=>x.id===pid);let rows=db.tx.filter(t=>t.pid===pid).sort((a,b)=>b.date.localeCompare(a.date));let txt=rows.map(t=>`${t.date} ${t.type==='buy'?'進貨':'賣出'} ${t.qty}件（${t.condition||'未分類'}） × ${money(t.price,t.currency)}${t.type==='buy'?' + 額外費用 '+money(t.extra,t.currency)+'（賣家運費 '+money(t.fees?.sellerShipping||0,t.currency)+'、代購費 '+money(t.fees?.proxy||0,t.currency)+'、國際郵費 '+money(t.fees?.internationalShipping||0,t.currency)+'、其他 '+money(t.fees?.other||0,t.currency)+'）':''}`).join('\\n');alert(p.name+'\\n\\n'+(txt||'尚無交易紀錄'))}
+function renderHome(){let s={buy:0,sell:0,profit:0,stock:0};for(let p of db.products){let x=productStats(p.id,'CNY');s.buy+=x.spent;s.sell+=x.revenue;s.profit+=x.profit;s.stock+=x.qty}document.getElementById('homeMetrics').innerHTML=`<div class="metric"><span class="muted">累計進貨支出</span><b>${money(s.buy,'CNY')}</b></div><div class="metric"><span class="muted">累計銷售收入</span><b>${money(s.sell,'CNY')}</b></div><div class="metric"><span class="muted">累計已實現毛利</span><b class="${s.profit>=0?'green':'red'}">${money(s.profit,'CNY')}</b></div><div class="metric"><span class="muted">目前總庫存</span><b>${s.stock} 件</b></div>`;let recent=[...db.tx].sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created).slice(0,8);document.getElementById('recent').innerHTML=recent.length?recent.map(t=>`<div class="item row"><div><b>${esc(db.products.find(p=>p.id===t.pid)?.name||'已刪除商品')}</b><div class="muted">${t.date} · ${t.type==='buy'?'進貨':'賣出'} ${t.qty} 件</div></div><b class="${t.type==='buy'?'red':'green'}">${t.type==='buy'?'-':'+'}${money(t.qty*t.price+t.extra,'CNY')}</b></div>`).join(''):'<div class="empty">還沒有交易紀錄</div>';let stock=db.products.filter(p=>productStats(p.id,'CNY').qty>0);document.getElementById('stockPeek').innerHTML=stock.length?stock.slice(0,6).map(p=>`<div class="item row"><span>${esc(p.name)}</span><b>${productStats(p.id,'CNY').qty} 件</b></div>`).join(''):'<div class="empty">目前沒有庫存</div>'}
+function periodOK(date,range){let d=new Date(date+'T12:00:00'),now=new Date();if(range==='all')return true;if(range==='month')return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth();let start=new Date(now);let day=(start.getDay()+6)%7;start.setDate(start.getDate()-day);start.setHours(0,0,0,0);return d>=start&&d<=now}
+function calcPeriod(c,range){let tx=db.tx.filter(t=>t.currency===c&&periodOK(t.date,range));let buy=0,sell=0,cogs=0;let ids=[...new Set(tx.map(t=>t.pid))];for(let pid of ids){let all=db.tx.filter(t=>t.pid===pid&&t.currency===c).sort((a,b)=>a.date.localeCompare(b.date)||a.created-b.created);let qty=0,cost=0;for(let t of all){let inRange=periodOK(t.date,range);if(t.type==='buy'){let batch=t.qty*t.price+t.extra;qty+=t.qty;cost+=batch;if(inRange)buy+=batch}else{let avg=qty?cost/qty:0,co=avg*t.qty;qty-=t.qty;cost-=co;if(Math.abs(qty)<1e-8){qty=0;cost=0}if(inRange){sell+=t.qty*t.price;cogs+=co}}}}return{buy,sell,cogs,profit:sell-cogs}}
+function renderStats(){let range=document.getElementById('statRange').value,c='CNY',s=calcPeriod(c,range);document.getElementById('statsBody').innerHTML=`<div class="metrics" style="margin-top:14px"><div class="metric"><span class="muted">進貨支出</span><b class="red">${money(s.buy,c)}</b></div><div class="metric"><span class="muted">銷售收入</span><b class="green">${money(s.sell,c)}</b></div><div class="metric"><span class="muted">銷售成本</span><b>${money(s.cogs,c)}</b></div><div class="metric"><span class="muted">已實現毛利</span><b class="${s.profit>=0?'green':'red'}">${money(s.profit,c)}</b></div></div><p class="muted">現金淨流入（銷售收入 − 進貨支出）：${money(s.sell-s.buy,c)}。此數字與已實現毛利不同。</p>`;let months={};for(let t of db.tx.filter(t=>t.currency===c)){let m=t.date.slice(0,7);months[m]??={buy:0,sell:0,profit:0};if(t.type==='buy')months[m].buy+=t.qty*t.price+t.extra}let ids=[...new Set(db.tx.filter(t=>t.currency===c).map(t=>t.pid))];for(let pid of ids){let all=db.tx.filter(t=>t.pid===pid&&t.currency===c).sort((a,b)=>a.date.localeCompare(b.date)||a.created-b.created),qty=0,cost=0;for(let t of all){let m=t.date.slice(0,7);months[m]??={buy:0,sell:0,profit:0};if(t.type==='buy'){qty+=t.qty;cost+=t.qty*t.price+t.extra}else{let co=(qty?cost/qty:0)*t.qty;qty-=t.qty;cost-=co;if(Math.abs(qty)<1e-8){qty=0;cost=0}months[m].sell+=t.qty*t.price;months[m].profit+=t.qty*t.price-co}}}let keys=Object.keys(months).sort().reverse().slice(0,12);document.getElementById('monthlyTable').innerHTML=keys.length?`<table><thead><tr><th>月份</th><th>進貨</th><th>收入</th><th>毛利</th></tr></thead><tbody>${keys.map(m=>`<tr><td>${m}</td><td>${money(months[m].buy,c)}</td><td>${money(months[m].sell,c)}</td><td>${money(months[m].profit,c)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">尚無資料</div>'}
+function renderAll(){renderProducts();renderHome();renderStats();document.getElementById('txProduct').innerHTML=db.products.length?db.products.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join(''):'<option value="">請先新增商品</option>';document.getElementById('dataCounts').textContent=`商品倉庫 ${db.products.length} 個 · 交易紀錄 ${db.tx.length} 筆`}
+function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='小倉庫備份_'+dateNow()+'.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.products)||!Array.isArray(x.tx))throw 0;if(!confirm('匯入會覆蓋目前這個瀏覽器的資料，確定繼續？'))return;db=x;persist();alert('匯入完成！')}catch(err){alert('檔案格式不正確，無法匯入。')}};r.readAsText(f);e.target.value=''}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+// 舊版若已有新台幣紀錄，不會擅自換算；先提醒使用者匯出舊版備份並自行確認轉換。
+if(db.tx.some(t=>t.currency==='TWD')){setTimeout(()=>alert('偵測到舊版的新台幣交易紀錄。新版統一以人民幣記帳，為避免匯率造成錯帳，舊台幣紀錄仍保留原始資料但不納入新版人民幣統計。請先匯出舊版備份，再決定是否手動換算後重新匯入。'),500)}
+toggleExtra();renderAll();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+</script></body></html>
