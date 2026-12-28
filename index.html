@@ -117,8 +117,8 @@ details summary{padding:10px 0;font-weight:500}
 .hero small{color:#d8e7da}
 .hero-head{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:550}
 .month-picker{position:relative;display:flex;gap:8px;padding:7px 11px;font-weight:500;border-radius:11px;margin:0;color:#fff;background:#ffffff18}
-#homeMonth{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
-#homeMonth::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.month-picker input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.month-picker input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
 #backup .card:first-of-type{margin-top:8px}
 #home .hero{min-height:222px}
 #ledger .ledger-title small{margin:0}
@@ -188,6 +188,38 @@ dialog::backdrop{background:#102f2680}
 @media(min-width:780px){.bottom-nav{padding-inline:calc((100% - 780px)/2)}}
 @media(max-width:360px){main{padding-inline:10px}.card{padding:12px}.hero{padding:14px}#homeCash b{font-size:14px}.sell-line{grid-template-columns:1.2fr .8fr 1fr}.sell-line select{padding-inline:3px}.grid2 input[type=date]{font-size:13px;padding:6px 2px}}
 
+
+#saleMode{display:flex;align-items:center;gap:10px;background:#edf4ec;padding:10px 12px;border-radius:13px;margin-top:0;color:var(--green);font-weight:600;font-size:15px}
+#saleHistorical{width:21px;height:21px;min-height:21px;accent-color:var(--green);margin:0}
+#backfillHint{padding:4px 0 9px;line-height:1.7}
+#newSaleCategory{width:auto;flex:1}
+#gapList button,.gap-links button{font-size:13px}
+#gapOrders{font-size:13px}
+#gaps .month-picker{color:var(--green);background:var(--greenbg);min-height:39px;align-items:center;flex:1;justify-content:space-between}
+#saleReview .profit-total,#salesList .profit-total{font-size:16px}
+#saleReview .profit-total strong,#salesList .profit-total strong{font-size:18px}
+.sale-pending{padding:12px;background:#f1f6f2;border-radius:12px;margin-top:6px}
+.sale-pending .profit-total{border:none;margin:0;padding:0 0 7px}
+#salesTotal{font-size:13px}
+#salesList .ledger-facts{margin-top:8px}
+
+#matchOverview{padding:14px;margin-top:14px}
+#matchOverview .reconcile{padding:0;margin:6px 0;background:none}
+#matchOverview .link{font-size:14px}
+#saleLines .line-match{color:var(--green);font-size:13px;font-weight:600}
+.unknown,#saleLines .unknown{color:#94500c}
+.reconcile{margin-top:9px;padding:12px;background:#f8f5eb;border-radius:13px;font-size:13px}
+.reconcile>.row{margin-top:4px}
+.reconcile progress{display:block;margin:10px 0;width:100%;height:7px;accent-color:var(--green);border:none;border-radius:8px;overflow:hidden}
+.reconcile progress::-webkit-progress-bar{background:#e7e6da}
+.reconcile progress::-webkit-progress-value{background:var(--green);border-radius:8px}
+.gap-links{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px}
+#saleReview .row,#salesList .row{overflow-wrap:anywhere}
+#gapList details b{font-size:14px}
+#saleOptions small{white-space:normal}
+#salesTotal{line-height:1.8}
+#homeNumbers small{overflow-wrap:anywhere}
+#homeNumbers .awaiting{color:#ffdda7}
 </style></head>
 <body>
 <header><div class="row"><div class="brand"><svg width="30" height="32" viewBox="0 0 32 34" fill="none"><path d="M2 12L16 2l14 10v17H2z" fill="#275545"/><path d="M8 17h16v12H8z" fill="#efb866"/><path d="M16 17v5M6 17h20" stroke="#275545" stroke-width="2"/><circle cx="16" cy="11" r="2.7" fill="#fff9ec"/></svg><h1 id="appName">小倉庫</h1></div><button class="link" onclick="go('backup')">備份中心</button></div></header>
@@ -213,7 +245,7 @@ dialog::backdrop{background:#102f2680}
 <path d="M22 94l12 5m-12 0 7 3m46-11 7 3" stroke="#ad7640" stroke-width="2"/>
 </svg>
 <div id="homeCash"></div></div>
-<div id="shortcuts"></div>
+<div id="matchOverview" class="card" hidden></div><div id="shortcuts"></div>
 <div id="assets" class="card"></div>
 <div class="card"><h3>待處理</h3><div id="tasks"></div></div>
 <div class="card"><h3>最近訂單</h3><div id="recent"></div></div>
@@ -222,24 +254,34 @@ dialog::backdrop{background:#102f2680}
 <section id="sell" class="panel">
 <div class="row"><h2 id="saleHeading">新增銷售</h2><button class="small" onclick="saleDraft=null;go('sales')">取消</button></div>
 <div class="card">
+<label id="saleMode"><input id="saleHistorical" type="checkbox" onchange="backfillMode()">歷史銷售補錄</label>
+<small id="backfillHint" hidden>可先記錄沒有現貨的商品。請核對成色，補上銷售當日或之前收到的同成色採購後，利潤會自動更新。</small>
 <label>銷售日期<input id="saleDate" type="date" onchange="drawSaleLines()"></label>
 <div class="grid2"><label>銷售渠道<input id="sale-channel" placeholder="例：閒魚" list="channels"></label><label>買家暱稱<input id="sale-buyer" placeholder="選填"></label></div>
 <datalist id="channels"><option>閒魚</option><option>小紅書</option><option>社群</option><option>面交</option></datalist>
 <label>訂單備註<input id="sale-note" placeholder="選填"></label>
 </div>
 <div class="card"><b>銷售商品</b><div id="saleLines"></div>
-<details id="salePicker" ontoggle="if(this.open&&saleDraft)saleChoices()"><summary>＋ 添加商品</summary><input id="sellQuery" placeholder="搜尋商品、角色或系列" oninput="saleChoices()"><div id="saleOptions"></div></details></div>
+<details id="salePicker" ontoggle="if(this.open&&saleDraft)saleChoices()"><summary>＋ 添加商品</summary><input id="sellQuery" placeholder="搜尋商品、角色或系列" oninput="saleChoices()"><div id="saleOptions"></div>
+<div id="createMissing" hidden><small>沒有這一款？以搜尋框中的名稱建立空倉庫，儲存銷售時一起新增。</small><div class="row"><select id="newSaleCategory" aria-label="商品分類"><option>角落生物</option><option>其他</option></select><button class="small" onclick="newSaleProduct()">新建並加入</button></div></div></details></div>
 <div class="card"><b>整單銷售支出</b><div id="saleFees" class="grid2"></div></div>
 <div class="card" id="saleReview" aria-live="polite"></div>
 <div class="dock"><button id="saveSale" class="primary" onclick="saveSale()">儲存銷售訂單</button></div>
 </section>
+<section id="gaps" class="panel">
+<div class="gap-links"><button class="link" onclick="go('sales')">‹ 銷售訂單</button><b id="gapOrders"></b></div>
+<div class="card"><input type="search" placeholder="搜尋商品、成色、買家或訂單" id="gapQuery" oninput="renderGaps()">
+<div class="row"><label class="month-picker"><span id="gapMonthText"></span>⌄<input id="gapMonth" aria-label="銷售月份" type="month" onchange="renderGaps()"></label><button class="small" onclick="openMissing()">全部月份</button></div>
+<div id="gapStats"></div>
+<small>按商品及成色統計。請核對實際收貨日，晚於銷售日收到的貨不會補入這筆銷售。</small></div>
+<div id="gapList"></div></section>
 <section id="sales" class="panel">
-<div class="row"><b>銷售記錄</b><button class="primary small" onclick="resumeSale()">＋ 新增銷售</button></div>
+<div class="gap-links"><button class="link" onclick="openMissing()">待補採購清單 ›</button><button class="primary small" onclick="resumeSale()">＋ 新增銷售</button></div>
 <div class="card">
 <input type="search" id="salesQuery" oninput="renderSales()" placeholder="商品、渠道、買家、金額或備註">
 <details><summary>日期與盈虧篩選</summary>
 <div class="grid2"><label>開始日期<input type="date" id="salesFrom" onchange="renderSales()"></label><label>結束日期<input type="date" id="salesTo" onchange="renderSales()"></label></div>
-<div class="row"><select id="salesResult" onchange="renderSales()"><option value="">全部</option><option value="gain">盈利或持平</option><option value="loss">虧損</option></select><button class="small" onclick="resetSaleFilters()">重設</button></div></details>
+<div class="row"><select id="salesResult" onchange="renderSales()"><option value="">全部</option><option value="missing">待核算訂單</option><option value="gain">盈利或持平</option><option value="loss">虧損</option></select><button class="small" onclick="resetSaleFilters()">重設</button></div></details>
 <p id="salesTotal"></p></div><div id="salesList"></div></section>
 <section id="agents" class="panel">
 <div id="agentEdit" class="card" hidden><b>更新代購資料</b>
@@ -253,7 +295,7 @@ dialog::backdrop{background:#102f2680}
 <p class="muted">按同成色最早收貨先售出推估，缺收貨日以舊入庫日期估算。金額仍按移動平均成本。</p>
 <select id="ageFilter" onchange="renderAge()"><option value="0">所有現貨</option><option value="31">超過 30 天</option><option value="61">超過 60 天</option><option value="91">超過 90 天</option><option value="181">超過半年</option></select><div id="ageData"></div></section>
 <section id="mine" class="panel"><h2>我的小倉庫</h2><div class="card" id="mineLinks"></div>
-<p class="muted">小倉庫 4.0 · 資料保存在此裝置，請定期匯出備份。</p></section>
+<p class="muted">小倉庫 4.1 · 資料保存在此裝置，請定期匯出備份。</p></section>
 
 <section id="products" class="panel">
 <div class="row"><button class="link" onclick="jumpPrice('all')">庫存預計收益 ›</button><button class="primary small" onclick="openProduct()">＋ 新增商品</button></div>
@@ -359,7 +401,7 @@ dialog::backdrop{background:#102f2680}
 <label>資料筆數</label><div id="dataCounts" class="muted"></div></div>
 <div class="card"><b>核算規則</b><p class="muted">統一使用人民幣記帳。進貨支出按實際付款日計入；只有已收貨商品按實際收貨日增加庫存及移動平均成本，賣出時結轉銷售成本。舊版已入庫商品保留原有庫存，收貨日期不擅自填寫。國際包裹運費按實付日期計一次支出，並回補所選進貨成本；曾售出的商品也會重新核算毛利。</p></div>
 </section>
-</main><section id="ledger" aria-label="交易明細" hidden></section><footer hidden>小倉庫 4.0</footer>
+</main><section id="ledger" aria-label="交易明細" hidden></section><footer hidden>小倉庫 4.1</footer>
 <nav class="bottom-nav" id="bottomNav" aria-label="主選單"></nav>
 <dialog id="createMenu"><div class="row"><b>新增記錄</b><button class="small" onclick="get('createMenu').close()">關閉</button></div><div class="menu-grid" id="createLinks"></div></dialog>
 <div role="status" id="toast" hidden></div>
@@ -446,11 +488,11 @@ function periodOK(date,range){
 function calcPeriod(c,range){
  let buys=db.tx.filter(t=>t.currency===c&&t.type==='buy'&&periodOK(t.date,range));
  let freight=c==='CNY'?freightBoxes(db).filter(b=>periodOK(b.date,range)).reduce((a,b)=>a+b.totalCents,0)/100:0;
- let buy=buys.reduce((a,t)=>a+baseAmount(t),0)+freight,sell=0,cogs=0;
+ let buy=buys.reduce((a,t)=>a+baseAmount(t),0)+freight,sell=0,cogs=0,knownRevenue=0;
  let international=buys.reduce((a,t)=>a+Number(t.fees?.internationalShipping||0),0)+freight;
  let ids=[...new Set(db.tx.filter(t=>t.currency===c).map(t=>t.pid))];
- for(let pid of ids)for(let row of accountInventory(db,pid,c).sales)if(periodOK(row.t.date,range)){sell+=row.rev;cogs+=row.cogs}
- return{buy,sell,cogs,profit:sell-cogs,international}
+ for(let pid of ids)for(let row of accountInventory(db,pid,c).sales)if(periodOK(row.t.date,range)){sell+=row.rev;cogs+=row.cogs;knownRevenue+=row.knownRevenue}
+ return{buy,sell,cogs,profit:knownRevenue-cogs,international,knownRevenue}
 }
 const BATCH_CONDITIONS=['全新帶牌','全新無牌','二手良好','有瑕疵','有脏污','其他','未分類'];
 const BATCH_FEE_KEYS=['sellerShipping','proxy','internationalShipping','other'];
@@ -615,48 +657,66 @@ const get=id=>document.getElementById(id);
 
 function receiptState(t){return ORDER_STATES.includes(t.receiptStatus)?t.receiptStatus:'已收貨'}
 function inventoryDate(t){return t.type==='buy'?(receiptState(t)==='已收貨'?(t.receivedDate||t.receivedEffectiveDate||t.date):null):t.date}
-function inventoryEvents(data,pid,c='CNY'){
- return productRows(data,pid).filter(t=>t.currency===c&&inventoryDate(t)).sort((a,b)=>inventoryDate(a).localeCompare(inventoryDate(b))||(Number(a.created)||0)-(Number(b.created)||0));
+// The order flag is the only persistent change. Recompute missing units on every replay.
+const backfillOrders=new WeakMap();
+function isBackfill(data,t){
+ if(!t.saleId||t.type!=='sell'||t.currency!=='CNY')return false;
+ if(!backfillOrders.has(data))backfillOrders.set(data,new Set((data.saleOrders||[]).filter(o=>o.historical===true).map(o=>o.id)));
+ return backfillOrders.get(data).has(t.saleId);
 }
-function accountInventory(data,pid,c){
- let qty=0,cost=0,bought=0,sold=0,revenue=0,cogs=0,sales=[];
- for(let t of inventoryEvents(data,pid,c)){
-  if(t.type==='buy'){qty+=t.qty;cost+=paidAmount(t,data);bought+=t.qty}
-  else if(t.type==='sell'){
-   let out=(qty>0?cost/qty:0)*t.qty,rev=t.qty*t.price;
-   qty-=t.qty;cost-=out;
-   if(Math.abs(qty)<1e-8){qty=0;cost=0}
-   sold+=t.qty;revenue+=rev;cogs+=out;sales.push({t,rev,cogs:out});
+function inventoryEvents(data,pid,c='CNY'){
+ // A backfilled sale is eligible for all receipts on its calendar day.
+ return productRows(data,pid).filter(t=>t.currency===c&&inventoryDate(t)).sort((a,b)=>
+  inventoryDate(a).localeCompare(inventoryDate(b))||Number(isBackfill(data,a))-Number(isBackfill(data,b))||
+  (Number(a.created)||0)-(Number(b.created)||0));
+}
+function accountInventory(data,pid,c,through=null){
+ const events=inventoryEvents(data,pid,c),needed=new Map(),reserved=new Map();
+ // Reserve just enough earlier receipts to cover regular sales after each historical entry.
+ for(let i=events.length-1;i>=0;i--){
+  const t=events[i],k=lineCondition(t),n=needed.get(k)||0;
+  if(isBackfill(data,t))reserved.set(t.id,n);
+  else needed.set(k,t.type==='sell'?n+t.qty:Math.max(0,n-t.qty));
+ }
+ let qty=0,cost=0,bought=0,sold=0,revenue=0,cogs=0,knownRevenue=0,missing=0;
+ const sales=[],balances=Object.create(null);
+ for(const t of events){
+  if(through&&inventoryDate(t)>through)break;
+  const k=lineCondition(t),available=balances[k]||0;
+  if(t.type==='buy'){
+   balances[k]=available+t.qty;qty+=t.qty;cost+=paidAmount(t,data);bought+=t.qty;
+  }else if(t.type==='sell'){
+   const known=Math.min(t.qty,Math.max(0,available-(reserved.get(t.id)||0)));
+   const out=(qty>0?cost/qty:0)*known,rev=t.qty*t.price;
+   balances[k]=available-known;qty-=known;cost-=out;
+   if(!qty)cost=0;
+   sold+=t.qty;revenue+=rev;cogs+=out;knownRevenue+=known*t.price;missing+=t.qty-known;
+   sales.push({t,rev,cogs:out,known,missing:t.qty-known,knownRevenue:known*t.price});
   }
  }
- return {qty,cost,bought,sold,revenue,cogs,sales,avg:qty>0?cost/qty:0,profit:revenue-cogs};
+ return {qty,cost,bought,sold,revenue,cogs,sales,balances,knownRevenue,missing,avg:qty>0?cost/qty:0,profit:knownRevenue-cogs};
 }
 function conditionStats(pid,through=null,data=db,c='CNY'){
- let out=Object.create(null);
- for(let t of inventoryEvents(data,pid,c)){
-  if(through&&inventoryDate(t)>through)continue;
-  let cond=t.condition||'未分類';
-  out[cond]=(out[cond]||0)+(t.type==='buy'?t.qty:-t.qty);
- }
- return out;
+ return accountInventory(data,pid,c,through).balances;
 }
 function deficits(data,pid,c){
- let balances=Object.create(null),out=new Map();
- for(let t of inventoryEvents(data,pid,c)){
-  let k=t.condition||'未分類';
-  balances[k]=(balances[k]||0)+(t.type==='buy'?t.qty:-t.qty);
-  if(t.type==='sell')out.set(t.id,Math.max(0,-balances[k]));
- }
- return out;
+ return new Map(accountInventory(data,pid,c).sales.filter(s=>!isBackfill(data,s.t)).map(s=>[s.t.id,s.missing]));
 }
-// Prevent changing an order's receipt state/date from invalidating any previously recorded sale.
 function assertInventorySafe(previous,next,affected){
- let pairs=new Map(affected.map(t=>[JSON.stringify([t.pid,t.currency]),[t.pid,t.currency]]));
- for(let [pid,c] of pairs.values()){
-  let old=deficits(previous,pid,c),after=deficits(next,pid,c);
-  for(let [txId,short] of after)if(short>(old.get(txId)||0)){
-   let p=next.products.find(p=>p.id===pid);
-   throw Error('「'+(p?.name||'商品')+'」已有賣出紀錄，這次更改會讓賣出當日的已收貨庫存不足。請先核對交易和收貨日期。');
+ const pairs=new Map(affected.map(t=>[JSON.stringify([t.pid,t.currency]),[t.pid,t.currency]]));
+ for(const [pid,c] of pairs.values()){
+  const before=accountInventory(previous,pid,c).sales;
+  const old=new Map(before.map(s=>[s.t.id,s]));
+  const regularChange=affected.some(t=>t.type==='sell'&&t.pid===pid&&!isBackfill(next,t)&&next.tx.some(r=>r.id===t.id));
+  for(const s of accountInventory(next,pid,c).sales){
+   if(!s.missing)continue;
+   const prev=old.get(s.t.id),p=next.products.find(p=>p.id===pid);
+   if(isBackfill(next,s.t)){
+    if(regularChange&&prev&&s.missing>prev.missing)throw Error('「'+p.name+'」的現貨已用於歷史銷售，請核對件數。');
+    continue;
+   }
+   if(!prev||isBackfill(previous,prev.t)||s.missing>prev.missing)
+    throw Error('「'+(p?.name||'商品')+'」賣出當日的已收貨庫存不足。請核對成色、件數及日期。');
   }
  }
 }
@@ -1391,6 +1451,8 @@ function detailCard(g,i){
  const linked=!buy&&t.saleId?overview.sales.find(o=>o.key===saleKey(t)):null;
  const goods=sumRows(rows,r=>r.qty*r.price),fee=sumRows(rows,r=>Number(r.extra||0)),freight=sumRows(rows,r=>extraFreight(r));
  const cogs=buy?0:sumRows(rows,r=>detailView.sales.get(r.id)?.cogs||0);
+ const gap=buy?0:sumRows(rows,r=>detailView.sales.get(r.id)?.missing||0);
+ const confirmed=buy?0:sumRows(rows,r=>detailView.sales.get(r.id)?.knownRevenue||0);
  const status=commonValue(rows,receiptState),condition=commonValue(rows,lineCondition);
  const byBox=new Map();
  for(const r of rows)for(const b of freightIndex().get(r.id)?.boxes||[]){
@@ -1412,9 +1474,9 @@ function detailCard(g,i){
  ${fact(commonValue(rows,r=>r.price)==null?'平均單價':'單價',money(goods/qty,c))}
  ${buy?fact('額外費用',money(fee,c))+(freight?fact('包裹運費',money(freight,c)):'')+
  (status==='已收貨'?fact('收貨日期',received===null?'多個日期':received||'舊紀錄未填'):''):
- fact('銷售成本',money(cogs,c))+fact('已實現毛利',money(goods-cogs,c),goods>=cogs?'gain':'loss')}
+ (gap?fact('待補採購',gap+' 件','unknown'):'')+fact(gap?'已知銷售成本':'銷售成本',money(cogs,c))+fact(gap?'已確認毛利':'已實現毛利',money(confirmed-cogs,c),confirmed>=cogs?'gain':'loss')}
  </div>
- ${linked?'<div class="ledger-note">整單支出 '+yuan(linked.fee)+' · 整單利潤 '+yuan(linked.profit)+'<small>整單含 '+rowCount(linked.rows)+' 件，日期與支出請在銷售訂單修改。</small></div>':''}
+ ${linked?'<div class="ledger-note">整單支出 '+yuan(linked.fee)+(linked.missing?' · 已確認利潤 ':' · 整單利潤 ')+yuan(linked.profit)+(linked.missing?' · 實際總利潤 ？':'')+'<small>整單含 '+rowCount(linked.rows)+' 件，日期與支出請在銷售訂單修改。</small></div>':''}
  ${breakdown?'<details><summary>費用明細</summary><div class="ledger-facts">'+breakdown+'</div></details>':''}
  ${notes.length===1&&notes[0]?'<div class="ledger-note">'+esc(notes[0])+'</div>':''}
  <div class="ledger-actions">
@@ -1434,11 +1496,11 @@ function unitList(g,i){
  const buy=g.rows[0].type==='buy',c=g.rows[0].currency;
  let html=buy&&g.rows.some(t=>t.qty>1&&freightIndex().has(t.id))?'<div class="ledger-note">舊包裹只記件數，依包裹儲存順序配對。尾差從第一件起分配。</div>':'';
  for(let j=page*size;j<Math.min((page+1)*size,qty);j++){
-  const {row:r,boxes}=unitAt(db,g.rows,j),freight=sumRows(boxes,b=>b.cents)/100;
+  const {row:r,boxes,source,start}=unitAt(db,g.rows,j),freight=sumRows(boxes,b=>b.cents)/100;
   const cost=buy?baseAmount(r)+freight:r.price;
   html+=`<div class="ledger-unit"><div class="row"><div><b>第 ${j+1} 隻 · ${esc(lineCondition(r))}</b>
    <div class="sub">${esc(r.date)}${buy?' · '+receiptState(r)+(r.receivedDate?' '+esc(r.receivedDate):''):''}</div>
-   <div>${buy?'成本':'售價'} ${money(cost,c)}</div>
+   <div>${buy?'成本':'售價'} ${money(cost,c)}${!buy&&start>=detailView.sales.get(source.id)?.known?' · 待補採購':''}</div>
    ${buy?`<div class="sub">進價 ${money(r.price,c)} · 費用 ${money(r.extra,c)}${boxes.length?' · 包裹 '+money(freight,c):''}</div>`:''}
    </div><button class="edit-line" aria-label="編輯第 ${j+1} 隻" onclick="openDetailEditor(${i},${j})">編輯</button></div>
    ${r.note?'<div class="ledger-note">'+esc(r.note)+'</div>':''}</div>`;
@@ -1540,10 +1602,110 @@ const salesExpense=m=>sumRows(Object.keys(expenseLabels),k=>Number(m?.expenses?.
 const saleMeta=(data,t)=>t.saleId?(data.saleOrders||[]).find(o=>o.id===t.saleId):null;
 const inputMoney=(key,label,value='',event='')=>`<label>${esc(label)}<input id="${key}" inputmode="decimal" type="number" step=".01" min="0" value="${esc(value)}" placeholder="0.00" oninput="${event}"></label>`;
 const optionsHTML=items=>items.map(x=>'<option>'+esc(x)+'</option>').join('');
+// Divide expenses once between known and unresolved revenue, then apportion the known
+// cents to lines for rankings. With no revenue, use unit counts for both splits.
+function splitSalesFee(parts,fee,byValue){
+ const weights=parts.map(p=>byValue?Math.round(p.knownRevenue*100):p.known);
+ const total=weights.reduce((a,b)=>a+b,0);
+ if(!total)return;
+ let left=fee;
+ const fractions=parts.map((p,i)=>{
+  const exact=BigInt(fee)*BigInt(weights[i]),whole=Number(exact/BigInt(total));
+  p.expense=whole/100;left-=whole;
+  return {p,remainder:Number(exact%BigInt(total))};
+ }).sort((a,b)=>b.remainder-a.remainder);
+ for(let i=0;i<left;i++)fractions[i].p.expense+=.01;
+}
 function saleSummary(data,rows,costs){
  const t=rows[0],meta=saleMeta(data,t)||{},fee=salesExpense(meta);
- const rev=sumRows(rows,r=>r.qty*r.price),cogs=sumRows(rows,r=>costs.get(r.id));
- return {key:saleKey(t),date:t.date,rows,meta,rev,cogs,fee,profit:rev-cogs-fee};
+ const parts=rows.map(r=>({...costs.get(r.id),expense:0}));
+ const rev=sumRows(parts,r=>r.rev),cogs=sumRows(parts,r=>r.cogs);
+ const knownRevenue=sumRows(parts,p=>p.knownRevenue),known=sumRows(parts,p=>p.known),missing=rowCount(rows)-known;
+ const byValue=Math.round(rev*100)>0;
+ const weight=byValue?Math.round(knownRevenue*100):known,total=byValue?Math.round(rev*100):rowCount(rows);
+ const cents=Math.round(fee*100);
+ const knownCents=missing?Number((BigInt(cents)*BigInt(weight)+BigInt(Math.floor(total/2)))/BigInt(total)):cents;
+ splitSalesFee(parts,knownCents,byValue);
+ const profit=knownRevenue-cogs-knownCents/100;
+ return {key:saleKey(t),date:t.date,rows,meta,rev,cogs,fee,profit,parts,known,missing,knownRevenue,
+  knownFee:knownCents/100,pendingFee:(cents-knownCents)/100,pendingRevenue:rev-knownRevenue,actualProfit:missing?null:profit};
+}
+function salesTotals(sales){
+ const sums={orders:sales.length,pendingOrders:sales.filter(s=>s.missing).length};
+ for(const k of ['rev','cogs','fee','profit','known','missing','knownRevenue','knownFee','pendingFee','pendingRevenue'])
+  sums[k]=sumRows(sales,s=>s[k]);
+ sums.gross=sums.knownRevenue-sums.cogs;
+ sums.actualProfit=sums.missing?null:sums.profit;
+ return sums;
+}
+function progressFacts(s){
+ if(!s.missing)return '';
+ const total=s.known+s.missing;
+ return `<div class="reconcile">
+  <div class="row"><b>已核算 ${s.known} / ${total} 件 · ${Math.floor(100*s.known/total)}%</b><span>待補 ${s.missing} 件</span></div>
+  <progress value="${s.known}" max="${total}" aria-label="成本核算進度"></progress>
+  ${fact('已核算銷售額',yuan(s.knownRevenue))}${fact('待核算銷售額',yuan(s.pendingRevenue))}
+  ${fact('已分攤支出',yuan(s.knownFee))}${fact('待分攤支出',yuan(s.pendingFee))}
+ </div>`;
+}
+function profitFacts(s){
+ const color=s.profit<0?'loss':'gain';
+ return `<div class="profit-total row"><b>${s.missing?'已確認利潤':s.meta.historical?'實際總利潤':'銷售利潤'}</b>
+  <strong class="${color}">${yuan(s.profit)}${s.missing?'':' · '+pct(s.profit,s.rev)}</strong></div>
+  ${s.missing?fact('實際總利潤','？ 待補齊成本','unknown'):''}`;
+}
+function salesFacts(s){
+ return `<div class="ledger-facts">
+  ${fact('銷售收入',yuan(s.rev))}${fact(s.missing?'已知商品成本':'商品成本',yuan(s.cogs))}
+  ${fact(s.missing?'已確認毛利':'商品毛利',yuan(s.knownRevenue-s.cogs))}${fact('整單銷售支出',yuan(s.fee))}
+  ${s.missing?'<div class="sale-pending">'+profitFacts(s)+'</div>'+progressFacts(s):profitFacts(s)}
+ </div>`;
+}
+function openMissing(month=''){
+ get('gapMonth').value=month;get('gapQuery').value='';go('gaps');
+}
+function gapGroups(sales){
+ const groups=new Map();
+ for(const s of sales)for(const part of s.parts){
+  if(!part.missing)continue;
+  const t=part.t,key=JSON.stringify([t.pid,lineCondition(t)]);
+  if(!groups.has(key))groups.set(key,{pid:t.pid,condition:lineCondition(t),qty:0,revenue:0,entries:[]});
+  const g=groups.get(key),revenue=part.missing*t.price;
+  g.qty+=part.missing;g.revenue+=revenue;
+  g.entries.push({sale:s,t,revenue,qty:part.missing});
+ }
+ return [...groups.values()].sort((a,b)=>b.qty-a.qty);
+}
+function orderCaption(s){
+ return [s.date,s.meta.buyer,s.meta.channel,'#'+String(s.meta.id||s.rows[0].id).slice(-6)].filter(Boolean).join(' · ');
+}
+let gaps=[];
+function renderGaps(){
+ const q=get('gapQuery').value,month=get('gapMonth').value;
+ get('gapMonthText').textContent=month?month.slice(0,4)+' 年 '+Number(month.slice(5))+' 月':'選擇銷售月份';
+ gaps=gapGroups(overview.sales.filter(s=>s.date.startsWith(month))).filter(g=>searchMatches(
+  [...productSearchFields(db.products.find(p=>p.id===g.pid)),g.condition,...g.entries.map(e=>orderCaption(e.sale))],q));
+ const orders=new Set(gaps.flatMap(g=>g.entries.map(e=>e.sale.key)));
+ get('gapStats').innerHTML=metrics([['待補採購',rowCount(gaps)+' 件'],['待核算銷售額',yuan(sumRows(gaps,g=>g.revenue))]]);
+ get('gapOrders').textContent=orders.size+' 筆銷售訂單';
+ get('gapList').innerHTML=gaps.map((g,i)=>`<article class="card">
+ <div class="row"><b>${esc(productName(g.pid))}</b><b class="unknown">缺 ${g.qty} 件</b></div>
+ <small>${esc(g.condition)} · 待核算 ${yuan(g.revenue)}</small>
+ <details><summary>查看銷售明細</summary>
+ ${g.entries.map((entry,j)=>`<div class="item"><b>${esc(orderCaption(entry.sale))}</b>
+ <small>缺 ${entry.qty} 件 × ${yuan(entry.t.price)} · ${esc(lineCondition(entry.t))}</small>
+ <button class="small" onclick="startSale(gaps[${i}].entries[${j}].sale)">查看或編輯訂單</button></div>`).join('')}</details>
+ <div class="actions"><button class="primary" onclick="fillGap(${i})">補錄採購</button><button onclick="go('batch')">批量入庫</button></div></article>`).join('')||'<div class="card empty">沒有符合的待補採購</div>';
+}
+function fillGap(i){
+ const g=gaps[i];
+ const dirty=['txQty','txPrice','txNote','txStatus','txRegion'].some(k=>get(k).value)||
+  ['feeSeller','feeProxy','feeInternational','feeOther'].some(k=>Number(get(k).value)>0);
+ if(dirty&&!confirm('進貨表單已有內容，確定改填這筆待補採購？'))return;
+ resetTx();quickTx(g.pid,'buy');
+ get('txCondition').value=g.condition;get('txQty').value=g.qty;
+ get('txDate').value='';
+ get('txHint').textContent='請按實際採購填寫。最早待補銷售日 '+g.entries.at(-1).sale.date+'，可分多次入庫。';
 }
 function allSales(data){
  const groups=new Map(),costs=new Map();
@@ -1553,7 +1715,7 @@ function allSales(data){
   groups.get(k).push(t);
  }
  for(const pid of new Set(data.tx.filter(t=>t.type==='sell').map(t=>t.pid)))
-  for(const sale of accountInventory(data,pid,'CNY').sales)costs.set(sale.t.id,sale.cogs);
+  for(const sale of accountInventory(data,pid,'CNY').sales)costs.set(sale.t.id,sale);
  return [...groups.values()].map(rows=>saleSummary(data,rows,costs))
   .sort((a,b)=>b.date.localeCompare(a.date)||(b.rows[0].created||0)-(a.rows[0].created||0));
 }
@@ -1566,27 +1728,41 @@ function buildSale(data,draft,remove=false){
  if(remove)return {next};
  if(!validBatchDate(date)||date>dateNow())throw Error('請確認銷售日期。');
  if(!lines.length)throw Error('請先加入商品。');
+ const added=(draft.added||[]).filter(p=>lines.some(line=>line.pid===p.id));
+ for(const p of added)if(data.products.some(x=>x.name.trim()===p.name&&(x.category||'角落生物')===p.category))throw Error('同名倉庫已存在，請重新選擇。');
+ next.products=[...data.products,...added];
  const expenses={};
  for(const [k,label] of Object.entries(expenseLabels))expenses[k]=batchCents(draft.expenses[k]||0,label)/100;
- next.saleOrders.push({...original,id:saleId,expenses,channel:draft.channel.trim(),buyer:draft.buyer.trim(),note:draft.note.trim()});
+ next.saleOrders.push({...original,id:saleId,historical:draft.historical===true,expenses,channel:draft.channel.trim(),buyer:draft.buyer.trim(),note:draft.note.trim()});
  const rows=lines.map((line,i)=>{
   const prev=old.find(t=>t.id===line.id),qty=Number(line.qty);
-  if(!data.products.some(p=>p.id===line.pid)||!Number.isSafeInteger(qty)||qty<=0||!line.condition)
+  if(!next.products.some(p=>p.id===line.pid)||!Number.isSafeInteger(qty)||qty<=0||!line.condition)
    throw Error('請檢查第 '+(i+1)+' 列的商品、成色及件數。');
-  const price=batchCents(line.price,'第 '+(i+1)+' 列售價')/100;
+  const unitCents=batchCents(line.price,'第 '+(i+1)+' 列售價');
+  if(!Number.isSafeInteger(qty*unitCents))throw Error('銷售合計金額過大。');
+  const price=unitCents/100;
   return {...prev,id:line.id,pid:line.pid,created:prev?.created??draft.created+i,type:'sell',currency:'CNY',qty,price,condition:line.condition,date,saleId,extra:prev?.extra||0,note:prev?.note||''};
  });
- next.tx.push(...rows);
+ // Keep same-day tie ordering when editing an existing order.
+ const updated=new Map(rows.map(t=>[t.id,t]));
+ if(old.length){
+  const originalIds=new Set(old.map(t=>t.id));
+  next.tx=data.tx.flatMap(t=>originalIds.has(t.id)?(updated.get(t.id)||[]):t);
+  next.tx.push(...rows.filter(t=>!originalIds.has(t.id)));
+ }else next.tx.push(...rows);
  assertInventorySafe(data,next,[...old,...rows]);
  const costs=new Map();
- for(const pid of new Set(rows.map(r=>r.pid)))for(const s of accountInventory(next,pid,'CNY').sales)costs.set(s.t.id,s.cogs);
+ for(const pid of new Set(rows.map(r=>r.pid)))for(const s of accountInventory(next,pid,'CNY').sales)costs.set(s.t.id,s);
  return {next,summary:saleSummary(next,rows,costs)};
 }
 let saleDraft=null,salesList=[];
 function startSale(order=null,pid=null){
  if(saleDraft&&saleDraft.lines.length&&!confirm('放棄目前未儲存的銷售內容？'))return;
  const meta=order?.meta||{};
- saleDraft={id:meta.id||id(),key:order?.key,created:Date.now(),lines:(order?.rows||[]).map(t=>({...t,condition:lineCondition(t)}))};
+ saleDraft={id:meta.id||id(),key:order?.key,historical:meta.historical===true,added:[],created:Date.now(),lines:(order?.rows||[]).map(t=>({...t,condition:lineCondition(t)}))};
+ get('saleHistorical').checked=saleDraft.historical;
+ get('createMissing').hidden=get('backfillHint').hidden=!saleDraft.historical;
+ get('newSaleCategory').selectedIndex=0;
  get('saleHeading').textContent=order?'編輯銷售訂單':'新增銷售';
  get('saleDate').value=order?.date||dateNow();
  for(const k of ['channel','buyer','note'])get('sale-'+k).value=meta[k]||'';
@@ -1596,30 +1772,63 @@ function startSale(order=null,pid=null){
  if(pid)addSaleLine(pid);
 }
 function resumeSale(){saleDraft?go('sell'):startSale()}
+function backfillMode(){
+ saleDraft.historical=get('saleHistorical').checked;
+ get('backfillHint').hidden=!saleDraft.historical;
+ get('createMissing').hidden=!saleDraft.historical;
+ get('salePicker').open=true;
+ drawSaleLines();
+}
+function draftProducts(){return [...db.products,...saleDraft.added]}
+function newSaleProduct(){
+ const name=get('sellQuery').value.trim(),category=get('newSaleCategory').value;
+ if(!name){toast('請先在搜尋框輸入完整商品名稱');return}
+ const p=draftProducts().find(x=>x.name.trim()===name&&(x.category||'角落生物')===category);
+ if(p){addSaleLine(p.id);return}
+ const product={id:id(),name,category,series:'',created:dateNow()};
+ saleDraft.added.push(product);addSaleLine(product.id);
+}
 function saleChoices(){
  const q=get('sellQuery').value,date=get('saleDate').value;
  const choices=[];
- for(const [i,p] of db.products.entries()){
+ for(const p of draftProducts()){
   if(!searchMatches(productSearchFields(p),q))continue;
   const stock=saleBalances(p.id,date);
   const available=Object.entries(stock).filter(([,n])=>n>0);
-  if(available.length)choices.push(`<button class="tx-choice" onclick="addSaleLine(db.products[${i}].id)"><span>${esc(p.name)}<small>${esc(available.map(([k,n])=>k+' × '+n).join(' · '))}</small></span>＋</button>`);
+  if(!saleDraft.historical&&!available.length)continue;
+  const info=available.length?available.map(([k,n])=>k+' × '+n).join(' · '):'當日無現貨 · 可先補銷售';
+  choices.push(`<button class="tx-choice" onclick="addSaleLine(${esc(JSON.stringify(p.id))})"><span>${esc(p.name)}<small>${esc(info)}</small></span>＋</button>`);
  }
- get('saleOptions').innerHTML=choices.join('')||'<p class="muted">該日沒有符合的現貨，請確認日期與收貨狀態。</p>';
+ get('saleOptions').innerHTML=choices.join('')||'<p class="muted">'+(saleDraft.historical?'找不到商品，可用下方按鈕新建倉庫。':'該日沒有符合的現貨，請確認日期與收貨狀態。')+'</p>';
 }
 function saleBalances(pid,date){
- const balances=conditionStats(pid,date,db,'CNY');
- for(const t of productRows(db,pid))if(t.type==='sell'&&t.date<=date&&saleKey(t)===saleDraft.key)
-  balances[lineCondition(t)]=(balances[lineCondition(t)]||0)+t.qty;
+ const ignore=saleDraft.key?productRows(db,pid).filter(t=>t.type!=='sell'||saleKey(t)!==saleDraft.key):null;
+ const balances=conditionStats(pid,date,ignore?{...db,tx:ignore}:db,'CNY');
  for(const t of saleDraft.lines)if(t.pid===pid)balances[t.condition]=(balances[t.condition]||0)-Number(t.qty||0);
  return balances;
 }
 function addSaleLine(pid){
- const available=saleBalances(pid,get('saleDate').value),condition=Object.keys(available).find(k=>available[k]>0);
+ const available=saleBalances(pid,get('saleDate').value);
+ const condition=Object.keys(available).find(k=>available[k]>0)||(saleDraft.historical?'未分類':'');
  if(!condition){get('salePicker').open=true;toast('這天沒有剩餘現貨，請確認日期');return}
  saleDraft.lines.push({id:id(),pid,qty:1,condition,price:''});
  get('salePicker').open=false;get('sellQuery').value='';
  drawSaleLines();get('saleLines').lastElementChild.scrollIntoView({block:'center'});
+}
+function previewSale(){
+ const status=get('saleReview');
+ for(const el of get('saleLines').querySelectorAll('.line-match'))el.textContent='';
+ try{
+  const {summary}=buildSale(db,readSale());
+  summary.parts.forEach((p,i)=>{
+   if(!saleDraft.historical)return;
+   const label=get('match-'+i);
+   label.textContent='已核算 '+p.known+' 件'+(p.missing?' · 待補採購 '+p.missing+' 件':'');
+   label.classList.toggle('unknown',!!p.missing);
+  });
+  status.innerHTML=salesFacts(summary);
+  get('saveSale').disabled=false;
+ }catch(e){status.textContent=e.message;get('saveSale').disabled=true}
 }
 function editSaleValue(i,k,value){
  saleDraft.lines[i][k]=value;
@@ -1627,12 +1836,12 @@ function editSaleValue(i,k,value){
 }
 function drawSaleLines(){
  get('saleLines').innerHTML=saleDraft.lines.map((r,i)=>{
-  const ref=reference(db.products.find(p=>p.id===r.pid),r.condition);
-  return `<div class="item"><div class="row"><div><b>${esc(productName(r.pid))}</b><small id="ref-${i}">${ref==null?'':'參考 '+yuan(ref)}</small></div>
+  const product=db.products.find(p=>p.id===r.pid)||saleDraft.added.find(p=>p.id===r.pid),ref=reference(product,r.condition);
+  return `<div class="item"><div class="row"><div><b>${esc(product.name)}</b><small id="ref-${i}">${ref==null?'':'參考 '+yuan(ref)}</small></div>
    <button class="small danger" onclick="saleDraft.lines.splice(${i},1);drawSaleLines()">移除</button></div>
    <div class="sell-line"><label>成色<select onchange="editSaleValue(${i},'condition',this.value);drawSaleLines()">${optionsHTML([...new Set([r.condition,...BATCH_CONDITIONS])])}</select></label>
    <label>件數<input type="number" min="1" inputmode="numeric" value="${esc(r.qty)}" oninput="editSaleValue(${i},'qty',this.value)"></label>
-   <label>每件售價<input type="number" step=".01" min="0" inputmode="decimal" value="${esc(r.price)}" oninput="editSaleValue(${i},'price',this.value)"></label></div></div>`;
+   <label>每件售價<input type="number" step=".01" min="0" inputmode="decimal" value="${esc(r.price)}" oninput="editSaleValue(${i},'price',this.value)"></label></div><div class="line-match" id="match-${i}"></div></div>`;
  }).join('');
  if(get("salePicker").open)saleChoices();previewSale();
 }
@@ -1642,21 +1851,11 @@ function readSale(){
  for(const k of Object.keys(expenseLabels))values.expenses[k]=get('sale-'+k).value;
  return values;
 }
-function salesFacts(s){
- return `<div class="ledger-facts">${fact('銷售收入',yuan(s.rev))}${fact('商品成本',yuan(s.cogs))}${fact('商品毛利',yuan(s.rev-s.cogs))}${fact('銷售支出',yuan(s.fee))}<div class="profit-total row"><b>銷售利潤</b><strong class="${s.profit<0?'loss':'gain'}">${yuan(s.profit)} · ${pct(s.profit,s.rev)}</strong></div></div>`;
-}
-function previewSale(){
- try{
-  const {summary}=buildSale(db,readSale());
-  get('saleReview').innerHTML=salesFacts(summary);
-  get('saveSale').disabled=false;
- }catch(e){get('saleReview').textContent=e.message;get('saveSale').disabled=true}
-}
 function saveSale(){
  try{
   const {next,summary}=buildSale(db,readSale());
   commitData(next,true);saleDraft=null;
-  resetSaleFilters();renderAll();go('sales');toast('已儲存 · 本單利潤 '+yuan(summary.profit));
+  resetSaleFilters();renderAll();go('sales');toast(summary.missing?'已確認 '+yuan(summary.profit)+' · 待補 '+summary.missing+' 件':'已儲存 · 本單利潤 '+yuan(summary.profit));
  }catch(e){get('saleReview').textContent=e.message}
 }
 function deleteSale(i){
@@ -1675,12 +1874,13 @@ function resetSaleFilters(){
 function renderSales(){
  const q=get('salesQuery').value,from=get('salesFrom').value,to=get('salesTo').value,profit=get('salesResult').value;
  salesList=allSales(db).filter(s=>(!from||s.date>=from)&&(!to||s.date<=to)&&
-  (!profit||(profit==='gain'?s.profit>=0:s.profit<0))&&
-  searchMatches([s.meta.buyer,s.meta.channel,s.meta.note,s.date,s.rev,s.rev.toFixed(2),...s.rows.flatMap(t=>[productName(t.pid),t.note])],q));
- get('salesTotal').textContent=salesList.length+' 單 · 收入 '+yuan(sumRows(salesList,s=>s.rev))+' · 利潤 '+yuan(sumRows(salesList,s=>s.profit));
+  (!profit||(profit==='missing'?s.missing:!s.missing&&(profit==='gain'?s.profit>=0:s.profit<0)))&&
+  searchMatches([orderCaption(s),s.meta.buyer,s.meta.channel,s.meta.note,s.date,s.rev,s.rev.toFixed(2),...s.rows.flatMap(t=>[productName(t.pid),t.note])],q));
+ const summary=salesTotals(salesList);
+ get('salesTotal').textContent=salesList.length+' 單 · 收入 '+yuan(summary.rev)+' · '+(summary.missing?'已確認利潤 ':'利潤 ')+yuan(summary.profit)+(summary.missing?' · '+summary.pendingOrders+' 單待核算':'');
  get('salesList').innerHTML=salesList.map((s,i)=>`<article class="card"><div class="row"><b>${esc(s.date)} · ${rowCount(s.rows)} 件</b><span class="pill">${esc(s.meta.channel||'未填渠道')}</span></div>
- <p class="muted">${esc([s.meta.buyer,s.meta.note].filter(Boolean).join(' · '))}</p>
- ${s.rows.map(t=>fact(productName(t.pid)+' · '+lineCondition(t),t.qty+' × '+yuan(t.price))+(t.note?'<small>'+esc(t.note)+'</small>':'')).join('')}
+ <p class="muted">${esc([s.meta.historical?'歷史補錄':'',s.meta.historical?'#'+String(s.meta.id).slice(-6):'',s.meta.buyer,s.meta.note].filter(Boolean).join(' · '))}</p>
+ ${s.parts.map(({t,missing})=>fact(productName(t.pid)+' · '+lineCondition(t),t.qty+' × '+yuan(t.price))+(missing?'<small class="unknown">待補採購 '+missing+' 件 · '+yuan(missing*t.price)+'</small>':'')+(t.note?'<small>'+esc(t.note)+'</small>':'')).join('')}
  <details><summary>支出明細</summary>${Object.entries(expenseLabels).map(([k,v])=>fact(v,yuan(s.meta.expenses?.[k]))).join('')}</details>
  ${salesFacts(s)}<div class="actions"><button onclick="startSale(salesList[${i}])">編輯整單</button><button class="danger" onclick="deleteSale(${i})">刪除</button></div></article>`).join('')||'<div class="empty">沒有符合的銷售訂單</div>';
 }
@@ -1735,14 +1935,15 @@ function forecast(){
 }
 // Old records have no sold-unit identity. Use oldest received units by condition
 // for age and source estimates only. Sales costs still come from accountInventory.
-function traceUnits(p,avg,ages,sources){
+function traceUnits(p,avg,ages,sources,sales){
+ const matched=new Map(sales.map(s=>[s.t.id,s.known]));
  const queues=new Map();
  for(const t of inventoryEvents(db,p.id,'CNY')){
   const condition=lineCondition(t);
   if(!queues.has(condition))queues.set(condition,[]);
   const queue=queues.get(condition);
   if(t.type==='buy'){queue.push({t,qty:t.qty});continue}
-  let left=t.qty,parts=[];
+  let left=matched.get(t.id)||0,parts=[];
   while(left>0&&queue.length){
    const item=queue[0],qty=Math.min(left,item.qty);
    parts.push({region:item.t.purchaseAgent?.region||'未填地區',qty});
@@ -1764,7 +1965,7 @@ function summarize(){
   const a=productStats(p.id,'CNY');
   result.qty+=a.qty;result.cost+=a.cost;result.pending+=a.pendingQty;result.paid+=a.pendingCost;
   result.estimates.push(...estimates(p,a));
-  traceUnits(p,a.avg,result.ages,result.sources);
+  traceUnits(p,a.avg,result.ages,result.sources,a.sales);
  }
  result.ages.sort((a,b)=>b.days-a.days);
  return result;
@@ -1782,42 +1983,39 @@ function monthStats(month){
  const sales=overview.sales.filter(s=>s.date.startsWith(month));
  const buy=sumRows(db.tx.filter(t=>t.currency==='CNY'&&t.type==='buy'&&t.date.startsWith(month)),baseAmount)+
  sumRows(freightBoxes(db).filter(b=>b.date.startsWith(month)),b=>b.totalCents/100);
- return {buy,rev:sumRows(sales,s=>s.rev),gross:sumRows(sales,s=>s.rev-s.cogs),fee:sumRows(sales,s=>s.fee),profit:sumRows(sales,s=>s.profit)};
+ return {buy,...salesTotals(sales)};
 }
 function renderStats(){
  const range=get('statRange').value,s=calcPeriod('CNY',range);
- const fee=sumRows(overview.sales.filter(o=>periodOK(o.date,range)),o=>o.fee);
- get('statsBody').innerHTML=metrics([['銷售收入',yuan(s.sell)],['採購支出',yuan(s.buy)],['商品成本',yuan(s.cogs)],['商品毛利',yuan(s.profit)],['銷售支出',yuan(fee)],['銷售利潤',yuan(s.profit-fee),'gain']])+
+ const total=salesTotals(overview.sales.filter(o=>periodOK(o.date,range))),fee=total.fee;
+ get('statsBody').innerHTML=metrics([['銷售收入',yuan(s.sell)],['採購支出',yuan(s.buy)],[total.missing?'已知商品成本':'商品成本',yuan(s.cogs)],[total.missing?'已確認毛利':'商品毛利',yuan(s.profit)],['銷售支出',yuan(fee)],[total.missing?'已確認利潤':'銷售利潤',yuan(total.profit),total.profit<0?'loss':'gain']])+(total.missing?progressFacts(total)+fact('實際總利潤','？ 待補齊成本','unknown'):'')+
  '<p>現金淨流入 '+yuan(s.sell-s.buy-fee)+'</p><small>採購支出已含國際運費 '+yuan(s.international)+'。銷售支出按銷售日扣除。</small>';
  const months=[...new Set([...db.tx.filter(t=>t.currency==='CNY'),...freightBoxes(db)].map(t=>t.date.slice(0,7)))].sort().reverse();
  get('monthlyTable').innerHTML=months.map(month=>{
   const m=monthStats(month);
-  return `<details class="item"><summary>${month}　利潤 ${yuan(m.profit)}</summary>${fact('採購支出',yuan(m.buy))}${fact('銷售收入',yuan(m.rev))}${fact('商品毛利',yuan(m.gross))}${fact('銷售支出',yuan(m.fee))}${fact('現金淨流入',yuan(m.rev-m.buy-m.fee))}</details>`;
+  return `<details class="item"><summary>${month}　${m.missing?'已確認利潤':'利潤'} ${yuan(m.profit)}</summary>${progressFacts(m)}${m.missing?fact('實際總利潤','？ 待補齊成本'):''}${fact('採購支出',yuan(m.buy))}${fact('銷售收入',yuan(m.rev))}${fact(m.missing?'已確認毛利':'商品毛利',yuan(m.gross))}${fact('銷售支出',yuan(m.fee))}${fact('現金淨流入',yuan(m.rev-m.buy-m.fee))}</details>`;
  }).join('')||'<p class="muted">尚無交易</p>';
  rankings();
 }
 function rankings(){
  const mode=get('rankBy').value,groups=new Map();
  const map=new Map(db.products.map(p=>[p.id,p]));
- const costs=new Map();
- for(const p of db.products)for(const sale of accountInventory(db,p.id,'CNY').sales)costs.set(sale.t.id,sale.cogs);
  for(const o of overview.sales){
   if(!periodOK(o.date,get('statRange').value))continue;
-  for(const t of o.rows){
-   const p=map.get(t.pid),rev=t.qty*t.price;
-   const expense=o.fee*(o.rev?rev/o.rev:t.qty/rowCount(o.rows));
-   const net=rev-costs.get(t.id)-expense;
-   const parts=mode==='region'?overview.sources.get(t.id)||[]:[{qty:t.qty}];
+  for(const {t,known,knownRevenue:rev,cogs,expense} of o.parts){
+   if(!known)continue;
+   const p=map.get(t.pid),net=rev-cogs-expense;
+   const parts=mode==='region'?overview.sources.get(t.id)||[]:[{qty:known}];
    for(const part of parts){
     const key=({channel:o.meta.channel,region:part.region,role:p?.character,series:p?.series})[mode]||(['top','count','loss'].includes(mode)?p?.name:'未分類');
     const g=groups.get(key)||{key,qty:0,net:0,rev:0};
-    g.qty+=part.qty;g.net+=net*part.qty/t.qty;g.rev+=rev*part.qty/t.qty;groups.set(key,g);
+    g.qty+=part.qty;g.net+=net*part.qty/known;g.rev+=rev*part.qty/known;groups.set(key,g);
    }
   }
  }
  const list=[...groups.values()].filter(g=>mode!=='loss'||g.net<-.000001).sort((a,b)=>mode==='count'?b.qty-a.qty:mode==='loss'?a.net-b.net:b.net-a.net);
  get('rankRows').innerHTML=(list.map((g,i)=>`<div class="item">${fact((i+1)+'　'+g.key,yuan(g.net),g.net<0?'loss':'gain')}<small>${g.qty} 件 · 收入 ${yuan(g.rev)} · 利潤率 ${pct(g.net,g.rev)}</small></div>`).join('')||'<div class="empty">暫無排行</div>')+
- '<small>按銷售收入比例分配整單支出，零收入按件數。'+(mode==='region'?'地區按同成色最早收貨推估，非實物追蹤。':'')+'</small>';
+ '<small>排行僅計已核算商品。按銷售收入比例分配整單支出，零收入按件數。'+(mode==='region'?'地區按同成色最早收貨推估，非實物追蹤。':'')+'</small>';
 }
 
 const SNAP=KEY+'_undo',LAST=KEY+'_exported';
@@ -1885,7 +2083,7 @@ function audit(data){
   if(signatures.has(sig)&&!t.detailGroup)warn.push('疑似重複交易 '+t.date);
   signatures.add(sig);
  }
- for(const o of data.saleOrders||[])if(!dates.has(o.id)||Object.values(o.expenses||{}).some(v=>!nonnegative(v)))errors.push('銷售費用或關聯異常');
+ for(const o of data.saleOrders||[])if((o.historical!=null&&typeof o.historical!=='boolean')||!dates.has(o.id)||Object.values(o.expenses||{}).some(v=>!nonnegative(v)))errors.push('銷售費用或關聯異常');
  for(const b of freightBoxes(data)){
   if(!validBatchDate(b.date)||!Array.isArray(b.allocations)||!Number.isSafeInteger(b.totalCents)||b.totalCents<=0||sumRows(b.allocations,a=>a.cents)!==b.totalCents)throw Error('包裹金額或日期不符');
   const seen=new Set();
@@ -2096,8 +2294,8 @@ function go(tab){
  currentTab=tab;
  document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===tab));
  get('orderTabs').hidden=!['orders','sales'].includes(tab);
- get('appName').textContent=({age:'庫齡分析',valuation:'庫存預計收益',stats:'財務統計',agents:'代購管理',trade:'新增採購',products:'商品倉庫',backup:'資料與備份'})[tab]||'小倉庫';
- const active=['sales','orders'].includes(tab)?'orders':['sell','trade','batch','freight'].includes(tab)?'plus':['home','products'].includes(tab)?tab:'mine';
+ get('appName').textContent=({gaps:'待補採購',age:'庫齡分析',valuation:'庫存預計收益',stats:'財務統計',agents:'代購管理',trade:'新增採購',products:'商品倉庫',backup:'資料與備份'})[tab]||'小倉庫';
+ const active=['sales','orders','gaps'].includes(tab)?'orders':['sell','trade','batch','freight'].includes(tab)?'plus':['home','products'].includes(tab)?tab:'mine';
  document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('selected',b.dataset.tab===active));
  document.querySelectorAll('#orderTabs button').forEach(b=>b.classList.toggle('chosen',b.dataset.tab===tab));
  if(tab==='stats')renderStats();
@@ -2105,6 +2303,7 @@ function go(tab){
  if(tab==='age')renderAge();
  if(tab==='agents')renderAgents();
  if(tab==='sales')renderSales();
+ if(tab==='gaps')renderGaps();
  if(tab==='sell')drawSaleLines();
  if(tab==='trade'){get('txType').value='buy';toggleExtra()}
  window.scrollTo(0,0);
@@ -2134,7 +2333,9 @@ function renderHome(){
  const due=sumRows(db.tx.filter(t=>t.type==='buy'&&t.currency==='CNY'&&!hasBaseInternational(t)),t=>availableFreightQty(t));
  const trend=diff===0?'與上月持平':'較上月 '+(diff>0?'＋':'−')+yuan(Math.abs(diff));
  const old=rowCount(a.ages.filter(r=>r.days>90)),waiting=getOrders().filter(o=>o.qty>o.receivedQty).length;
- get('homeNumbers').innerHTML=`<small>銷售利潤</small><div class="hero-price">${yuan(s.profit)}</div><small>${trend}</small>`;
+ get('homeNumbers').innerHTML=`<small>${s.missing?'已確認銷售利潤':'銷售利潤'}</small><div class="hero-price">${yuan(s.profit)}</div>${s.missing?'<small class="awaiting">實際總利潤 ？ 待補</small>':'<small>'+(last.missing?'上月尚未核算完成':trend)+'</small>'}`;
+ get('matchOverview').hidden=!s.missing;
+ get('matchOverview').innerHTML=s.missing?`<div class="row"><b>銷售核算進度</b><button class="link" onclick="openMissing(get('homeMonth').value)">查看待補 ›</button></div>${progressFacts(s)}`:'';
  get('homeCash').innerHTML=`<div><small>銷售收入</small><b>${yuan(s.rev)}</b></div><div><small>採購支出</small><b>${yuan(s.buy)}</b></div><div><small>銷售支出</small><b>${yuan(s.fee)}</b></div>`;
  get('shortcuts').innerHTML=navButton('trade','記採購')+navButton('sell','記銷售')+navButton('freight','分運費')+navButton('stats','看報表');
  get('assets').innerHTML=`<div class="row"><h3>庫存資產</h3><button class="link" onclick="jumpPrice('all')">查看明細 ›</button></div>
@@ -2143,7 +2344,8 @@ function renderHome(){
  <div class="grid2"><div><small>現貨 · ${a.qty} 件</small><b>${yuan(a.cost)}</b></div><div><small>待收貨 · ${a.pending} 件</small><b>${yuan(a.paid)}</b></div></div>
  <div class="forecast-line"><div class="row"><b>現貨預計利潤</b><b class="${est.net<0?'loss':'gain'}">${est.qty?yuan(est.net):'—'}</b></div>
  <small>${est.qty} 件已定價 · 預計銷售額 ${yuan(est.rev)} · 毛利率 ${pct(est.gross,est.rev)}</small></div>`;
- get('tasks').innerHTML=taskButton('orders','待收貨訂單',waiting+' 筆',"get('orderFilter').value='pending';orderAgent=null;get('orderSearch').value='';renderOrders();go('orders')")+
+ const all=salesTotals(a.sales);
+ get('tasks').innerHTML=(all.missing?taskButton('orders','待補採購',all.missing+' 件 · '+all.pendingOrders+' 單','openMissing()'):'')+taskButton('orders','待收貨訂單',waiting+' 筆',"get('orderFilter').value='pending';orderAgent=null;get('orderSearch').value='';renderOrders();go('orders')")+
  taskButton('freight','待核對國際運費',due+' 件',"go('freight');stepFreight(0)")+
  taskButton('age','庫齡超過 90 天',old+' 件',"get('ageFilter').value='91';go('age')")+
  taskButton('valuation','未定價現貨',est.missing+' 件',"jumpPrice('missing')")+
