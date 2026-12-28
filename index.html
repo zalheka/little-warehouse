@@ -220,6 +220,41 @@ dialog::backdrop{background:#102f2680}
 #salesTotal{line-height:1.8}
 #homeNumbers small{overflow-wrap:anywhere}
 #homeNumbers .awaiting{color:#ffdda7}
+#mTabs{display:flex;border-radius:14px;padding:4px;background:#eae8e0;margin-bottom:14px}
+#mTabs button{flex:1;min-height:40px;padding:6px 2px;background:none;font-size:14px;color:var(--muted)}
+#mTabs [aria-pressed=true]{background:#fff;box-shadow:0 2px 5px #18352512;color:var(--green)}
+#mForm label{margin:8px 0 0}
+#mForm .grid2{align-items:end}
+#mForm small,#mNotice{line-height:1.6}
+#mNotice:not(:empty){margin-top:10px;color:#91632b}
+#mForm input,#mForm select{margin-bottom:3px}
+#mForm h3,#mSuccess h3{color:var(--green)}
+#mCode{font-size:11px}
+.mLine,.mDivider,.mCost{border-top:1px solid var(--line);margin-top:12px;padding-top:11px}
+.mBadge,.mNum{font-size:12px;color:var(--green);background:#eaf3eb;padding:5px 10px;border-radius:16px}
+.mNum{padding:4px 8px;align-self:center}
+.mLine>.row{gap:6px}
+.mLine .link{white-space:nowrap}
+.mLine summary{color:#536f60;font-size:13px;padding:9px 1px 4px}
+.mLine summary span{float:right;font-weight:600}
+.mFields{display:grid;grid-template-columns:1.2fr .7fr 1.15fr;gap:7px}
+.mFields select{padding-inline:4px;font-size:14px}
+.mFee{display:grid;grid-template-columns:76px minmax(0,1fr) 95px;align-items:center;gap:8px}
+.mFee span{text-align:center;color:var(--muted);font-size:14px}
+.mFee select{font-size:14px}
+.mAdd,#mCommit{width:100%;margin-top:14px}
+.mAdd{border:1px dashed #93b39b;color:var(--green);background:#f4f8f2}
+#mPaid{font-weight:650;color:var(--green);background:#f6faf5}
+.mSuggest button{width:100%;text-align:left;background:#f1f6ee;margin-top:4px}
+.mCost summary{padding:0}
+.mCost summary b{color:var(--green)}
+.mCost small{margin-bottom:0}
+#mPreview .ledger-facts{margin-top:10px}
+#mPreview .hero{margin:14px 0 10px;padding:14px 16px;border-radius:15px}
+#mPreview .hero b{font-size:21px}
+#mError{font-size:14px;margin-top:8px}
+#mSuccess button{width:100%;margin-top:8px}
+@media(max-width:365px){.mFields{grid-template-columns:1fr .65fr 1.3fr}.mFee{grid-template-columns:65px minmax(0,1fr) 83px}#mForm select{padding-inline:4px;font-size:14px}}
 </style></head>
 <body>
 <header><div class="row"><div class="brand"><svg width="30" height="32" viewBox="0 0 32 34" fill="none"><path d="M2 12L16 2l14 10v17H2z" fill="#275545"/><path d="M8 17h16v12H8z" fill="#efb866"/><path d="M16 17v5M6 17h20" stroke="#275545" stroke-width="2"/><circle cx="16" cy="11" r="2.7" fill="#fff9ec"/></svg><h1 id="appName">小倉庫</h1></div><button class="link" onclick="go('backup')">備份中心</button></div></header>
@@ -295,7 +330,7 @@ dialog::backdrop{background:#102f2680}
 <p class="muted">按同成色最早收貨先售出推估，缺收貨日以舊入庫日期估算。金額仍按移動平均成本。</p>
 <select id="ageFilter" onchange="renderAge()"><option value="0">所有現貨</option><option value="31">超過 30 天</option><option value="61">超過 60 天</option><option value="91">超過 90 天</option><option value="181">超過半年</option></select><div id="ageData"></div></section>
 <section id="mine" class="panel"><h2>我的小倉庫</h2><div class="card" id="mineLinks"></div>
-<p class="muted">小倉庫 4.1 · 資料保存在此裝置，請定期匯出備份。</p></section>
+<p class="muted">小倉庫 4.2 · 資料保存在此裝置，請定期匯出備份。</p></section>
 
 <section id="products" class="panel">
 <div class="row"><button class="link" onclick="jumpPrice('all')">庫存預計收益 ›</button><button class="primary small" onclick="openProduct()">＋ 新增商品</button></div>
@@ -328,7 +363,62 @@ dialog::backdrop{background:#102f2680}
 </div>
 </section>
 <section id="batch" class="panel">
-<div class="section-title">批量入庫</div>
+<div class="row"><h2>批量入庫</h2><span class="muted" id="mSaved" role="status"></span></div>
+<div id="mTabs">
+<button onclick="batchMode(0)">手動錄入</button><button onclick="batchMode(1)">貼上文字</button><button onclick="batchMode(2)">文件匯入</button>
+</div>
+<div id="mSuccess" class="card" hidden></div>
+<div id="mForm">
+<div id="mTextCard" class="card" hidden>
+<h3>貼上原始記帳文字</h3>
+<small>只在本機辨識。每款一行，可寫「名稱 單價 × 數量」。</small>
+<textarea id="mText" rows="5" placeholder="2025.03.18&#10;星星吊飾 80 × 2&#10;月亮吊飾 120 × 1&#10;打包 250 港幣　代購費 8　實付 240 人民幣"></textarea>
+<button class="primary" onclick="applyNote()">辨識並填入下方</button>
+<div id="mNotice" role="status" class="muted"></div>
+</div>
+<div class="card">
+<div class="row"><h3>訂單資料</h3><button class="link" onclick="discardManual()">清空草稿</button></div>
+<div class="grid2">
+<label>付款日期<input type="date" id="mDate"></label>
+<label>物流狀態<select id="mStatus" onchange="toggleReceipt('m')"><option value="">請選擇</option></select></label>
+</div>
+<div id="mReceivedWrap" class="hidden"><label>實際收貨日期<input type="date" id="mReceivedDate"></label></div>
+<div id="mAgent"></div>
+<div class="grid2"><label>商品原幣<select id="mCurrency"></select></label>
+<label>訂單名稱<input id="mTitle" placeholder="自動命名" maxlength="100"></label></div>
+</div>
+<div class="card">
+<div class="row"><h3>商品明細</h3><span class="mBadge" id="mCount"></span></div>
+<div id="mRows"></div>
+<button class="mAdd" onclick="addManual()">＋ 添加下一款</button>
+<div class="grid2">
+<label>打包價（不含運）<span id="mCode"></span><input id="mDeal" inputmode="decimal" placeholder="無優惠留空"></label>
+<label>貨款分攤<select id="mSplit"><option value="price">按原價比例</option><option value="equal">按件均分</option></select></label>
+</div>
+<small id="mGross"></small>
+</div>
+<div class="card">
+<h3>付款與費用</h3>
+<div class="grid2">
+<label>填寫方式<select id="mMode"><option value="total">實付總額</option><option value="goods">純商品貨款</option></select></label>
+<label id="mPayLabel"><span>實付總額 ¥</span><input id="mPaid" inputmode="decimal" placeholder="0.00"></label>
+</div>
+<small id="mHint"></small>
+<div class="mFee"><label for="mProxy">代購費</label><input id="mProxy" inputmode="decimal" placeholder="0.00"><span>人民幣</span></div>
+<div class="mFee"><label for="mShip">當地郵費</label><input id="mShip" inputmode="decimal" placeholder="0.00"><select id="mShipUnit" aria-label="郵費幣種"></select></div>
+<div class="mFee"><label for="mOther">其他費用</label><input id="mOther" inputmode="decimal" placeholder="0.00"><select id="mOtherUnit" aria-label="其他費用幣種"></select></div>
+<small>以上費用按件均分。外幣費用按照實付金額折算。</small>
+<div class="row mDivider"><b>國際運費</b><span class="muted">儲存後前往國際分攤 ›</span></div>
+</div>
+<div class="card">
+<h3>核對到手成本</h3>
+<div id="mPreview"></div>
+<div class="red" role="alert" id="mError"></div>
+<button class="primary" id="mCommit" onclick="commitManual()">確認登記訂單</button>
+</div>
+</div>
+<div id="fileImport" hidden>
+
 <div class="card">
 <p style="margin-top:0">一次匯入多款商品，保留每件成色、系列、貨款與分攤費用。</p>
 <div class="notice">批量入庫是新增交易，不會覆蓋原有資料。相同名稱和分類的商品會使用原有倉庫；同一批次不可重複匯入。已賣出的歷史商品仍需另外補錄賣出交易。</div>
@@ -346,7 +436,8 @@ dialog::backdrop{background:#102f2680}
 <div class="actions"><button class="primary" id="batchCommit" onclick="commitBatch()">確認登記訂單</button><button onclick="clearBatch()">取消</button></div>
 </div>
 </div>
-<div class="card"><b>已匯入批次</b><div id="batchHistory"></div></div>
+</div>
+<div class="card"><b>入庫紀錄</b><div id="batchHistory"></div></div>
 </section>
 
 <section id="orders" class="panel">
@@ -401,7 +492,7 @@ dialog::backdrop{background:#102f2680}
 <label>資料筆數</label><div id="dataCounts" class="muted"></div></div>
 <div class="card"><b>核算規則</b><p class="muted">統一使用人民幣記帳。進貨支出按實際付款日計入；只有已收貨商品按實際收貨日增加庫存及移動平均成本，賣出時結轉銷售成本。舊版已入庫商品保留原有庫存，收貨日期不擅自填寫。國際包裹運費按實付日期計一次支出，並回補所選進貨成本；曾售出的商品也會重新核算毛利。</p></div>
 </section>
-</main><section id="ledger" aria-label="交易明細" hidden></section><footer hidden>小倉庫 4.1</footer>
+</main><section id="ledger" aria-label="交易明細" hidden></section><footer hidden>小倉庫 4.2</footer>
 <nav class="bottom-nav" id="bottomNav" aria-label="主選單"></nav>
 <dialog id="createMenu"><div class="row"><b>新增記錄</b><button class="small" onclick="get('createMenu').close()">關閉</button></div><div class="menu-grid" id="createLinks"></div></dialog>
 <div role="status" id="toast" hidden></div>
@@ -583,6 +674,7 @@ function downloadBatchTemplate(){
  let a=document.createElement('a');a.href=url;a.download='小倉庫_批量入庫範本.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 async function selectBatch(e){
+ batchMode(2);
  let f=e.target.files[0];if(!f)return;
  clearBatch();e.target.value='';
  try{
@@ -648,9 +740,25 @@ function commitBatch(){
   toast((status==='已收貨'?'入庫完成！':'採購訂單登記完成，尚未計入現貨。')+'新增 '+added+' 個商品倉庫、'+b.rows.length+' 筆進貨，合計 '+batchMoney(b.sums.total)+'。');
  }catch(err){batchEl('batchError').textContent=err.message||'入庫失敗；請檢查手機儲存空間。';}
 }
+let historyBatchIds=[];
+function batchReceipt(b,i){
+ const a=b.manualReceipt;
+ if(!a)return '';
+ const local=n=>a.currency+' '+(n/100).toFixed(2);
+ const fee=(title,n,original)=>fact(title+(original?' · '+local(original):''),batchMoney(n));
+ return '<details><summary>原始付款明細</summary><div class="ledger-facts">'+
+  (a.listed==null?'':fact('商品原價',local(a.listed)))+
+  (a.deal==null?'':fact('成交價',local(a.deal)))+
+  fact('商品貨款',batchMoney(a.goods))+fee('代購費',a.proxy)+fee('當地郵費',a.shipping,a.foreignShipping)+
+  fee('其他費用',a.other,a.foreignOther)+fact('實付（不含國際運費）',batchMoney(a.paid))+
+  '</div><small>保留登記時的付款資料，後續調整請查看交易明細。</small>'+
+  '<div class="actions"><button class="small" onclick="viewManualOrder(historyBatchIds['+i+'])">查看本批商品</button>'+
+  '<button class="small" onclick="manualFreight(historyBatchIds['+i+'])">前往國際分攤</button></div></details>';
+}
 function renderBatchHistory(){
  let batches=(db.importedBatches||[]).filter(b=>b&&typeof b==='object').slice().reverse(),orders=new Map(getOrders().filter(o=>o.batchId).map(o=>[o.batchId,o]));
- batchEl('batchHistory').innerHTML=batches.length?batches.map(b=>{let o=orders.get(b.id),total=o?.total??b.totalCostCNY;return '<div class="item row"><div><b>'+esc(b.name)+'</b><div class="muted">'+esc(agentLabel(b.purchaseAgent))+' '+esc(b.date)+' · '+esc(b.receiptStatus||'已收貨')+' · '+Number(b.qty)+' 件</div></div><b>'+money(total,'CNY')+'</b></div>'}).join(''):'<div class="empty">尚無批量入庫紀錄</div>';
+ historyBatchIds=batches.map(b=>b.id);
+ batchEl('batchHistory').innerHTML=batches.length?batches.map((b,i)=>{let o=orders.get(b.id),total=o?.total??b.totalCostCNY;return '<div class="item row"><div><b>'+esc(b.name)+'</b><div class="muted">'+esc(agentLabel(b.purchaseAgent))+' '+esc(b.date)+' · '+esc(b.receiptStatus||'已收貨')+' · '+Number(b.qty)+' 件</div></div><b>'+money(total,'CNY')+'</b></div>'+(o?batchReceipt(b,i):'')}).join(''):'<div class="empty">尚無批量入庫紀錄</div>';
 }
 const ORDER_STATES=['未出貨','賣家已出貨','運輸中','已收貨'];
 const get=id=>document.getElementById(id);
@@ -1214,7 +1322,7 @@ function readAgent(prefix){
  return {region:r,name};
 }
 function refreshAgentPickers(){
- for(const prefix of ['tx','batch']){
+ for(const prefix of ['tx','batch','m']){
   if(get(prefix+'Region')?.selectedIndex===0)setupAgent(prefix);
  }
 }
@@ -1260,6 +1368,7 @@ function sliceLine(t,start,count){
  const r={...t,qty:count,price:portion(t.price*t.qty)/count,detailGroup:t.detailGroup||t.id};
  if(t.type==='buy'){
   const fees=lineFees(t);
+  if(t.purchaseSource?.discount!=null)r.purchaseSource={...t.purchaseSource,discount:shareCents(t.purchaseSource.discount,t.qty,start,count)};
   r.fees={...fees};
   for(const k of BATCH_FEE_KEYS)r.fees[k]=portion(fees[k]);
   const consistent=Math.abs(sumRows(BATCH_FEE_KEYS,k=>Number(fees[k]||0))-Number(t.extra||0))<1e-8;
@@ -1462,6 +1571,7 @@ function detailCard(g,i){
  }
  const boxes=[...byBox.values()];
  const breakdown=buy?feeFacts(rows,c,boxes):'';
+ const receipt=buy&&qty===1&&t.purchaseSource?manualUnit(t,freight,boxes.length):'';
  const open=detailView.open.has(key),agent=agentLabel(t.purchaseAgent);
  const dates=uniqueValues(rows,r=>r.date).sort(),notes=uniqueValues(rows,r=>r.note||'');
  const received=commonValue(rows,r=>r.receivedDate||'');
@@ -1477,6 +1587,8 @@ function detailCard(g,i){
  (gap?fact('待補採購',gap+' 件','unknown'):'')+fact(gap?'已知銷售成本':'銷售成本',money(cogs,c))+fact(gap?'已確認毛利':'已實現毛利',money(confirmed-cogs,c),confirmed>=cogs?'gain':'loss')}
  </div>
  ${linked?'<div class="ledger-note">整單支出 '+yuan(linked.fee)+(linked.missing?' · 已確認利潤 ':' · 整單利潤 ')+yuan(linked.profit)+(linked.missing?' · 實際總利潤 ？':'')+'<small>整單含 '+rowCount(linked.rows)+' 件，日期與支出請在銷售訂單修改。</small></div>':''}
+ ${receipt?'<details><summary>單隻到手成本</summary>'+receipt+'</details>':''}
+ ${buy&&qty>1&&rows.some(r=>r.purchaseSource)?'<div class="ledger-note">平均到手成本 '+yuan((goods+fee+freight)/qty)+'／隻 · 展開逐隻明細查看原價與分攤</div>':''}
  ${breakdown?'<details><summary>費用明細</summary><div class="ledger-facts">'+breakdown+'</div></details>':''}
  ${notes.length===1&&notes[0]?'<div class="ledger-note">'+esc(notes[0])+'</div>':''}
  <div class="ledger-actions">
@@ -1503,6 +1615,7 @@ function unitList(g,i){
    <div>${buy?'成本':'售價'} ${money(cost,c)}${!buy&&start>=detailView.sales.get(source.id)?.known?' · 待補採購':''}</div>
    ${buy?`<div class="sub">進價 ${money(r.price,c)} · 費用 ${money(r.extra,c)}${boxes.length?' · 包裹 '+money(freight,c):''}</div>`:''}
    </div><button class="edit-line" aria-label="編輯第 ${j+1} 隻" onclick="openDetailEditor(${i},${j})">編輯</button></div>
+   ${buy&&r.purchaseSource?'<details><summary>單隻到手成本</summary>'+manualUnit(r,freight,boxes.length)+'</details>':''}
    ${r.note?'<div class="ledger-note">'+esc(r.note)+'</div>':''}</div>`;
  }
  if(qty>size)html+=`<div class="ledger-actions"><button ${page?'':'disabled'} onclick="toggleDetailUnits(${i},${page-1})">上一頁</button><button ${(page+1)*size>=qty?'disabled':''} onclick="toggleDetailUnits(${i},${page+1})">下一頁</button></div>`;
@@ -2257,9 +2370,10 @@ function saveAgent(){
   next.purchaseAgents=merge?list:[...list,a];
   commitData(next,true);
   orderAgent=null;cancelOrderEdit();
-  for(const prefix of ['tx','batch']){
+  for(const prefix of ['tx','batch','m']){
    try{const selected=readAgent(prefix);setupAgent(prefix,agentKey(selected)===old?a:selected)}catch{}
   }
+  if(manualDraftText)updateManual();
   get('agentEdit').hidden=true;renderAll();toast('已更新代購');
  }catch(e){toast(e.message)}
 }
@@ -2298,6 +2412,7 @@ function go(tab){
  const active=['sales','orders','gaps'].includes(tab)?'orders':['sell','trade','batch','freight'].includes(tab)?'plus':['home','products'].includes(tab)?tab:'mine';
  document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('selected',b.dataset.tab===active));
  document.querySelectorAll('#orderTabs button').forEach(b=>b.classList.toggle('chosen',b.dataset.tab===tab));
+ if(tab==='batch'&&!get('mSuccess').hidden)nextManual();
  if(tab==='stats')renderStats();
  if(tab==='valuation')forecast();
  if(tab==='age')renderAge();
@@ -2364,10 +2479,383 @@ function renderAll(){
  if(currentTab==='stats')renderStats();
 }
 
+// Amounts stay in integer cents through allocation. Stable ties follow entry order.
+const manualCurrencies={TWD:'台幣',HKD:'港幣',JPY:'日圓',CNY:'人民幣',MOP:'澳門幣',USD:'美元',KRW:'韓元'};
+const regionCurrencies={'台灣':'TWD','香港':'HKD','日本':'JPY','中國大陸':'CNY','澳門':'MOP'};
+function manualSplit(cents,weights){
+ const total=weights.reduce((a,b)=>a+b,0);
+ if(!Number.isSafeInteger(total)||!Number.isSafeInteger(cents)||cents<0)throw Error('金額超出範圍');
+ if(!total&&cents)throw Error('還有 '+batchMoney(cents)+' 未分配，請核對鎖定金額或商品原價');
+ if(!cents)return weights.map(()=>0);
+ const d=BigInt(total),parts=weights.map(w=>BigInt(cents)*BigInt(w));
+ const out=parts.map(n=>Number(n/d)),left=cents-out.reduce((a,b)=>a+b,0);
+ const rank=parts.map((n,i)=>({i,r:n%d})).sort((a,b)=>a.r===b.r?a.i-b.i:a.r>b.r?-1:1);
+ for(let i=0;i<left;i++)out[rank[i].i]++;
+ return out;
+}
+function manualAmount(v,label){
+ if(v===''||v==null)return 0;
+ if(!/^\d+(?:\.\d{0,2})?$/.test(String(v).trim()))throw Error(label+' 請填非負金額，最多兩位小數');
+ return batchCents(v,label);
+}
+function calculateManual(d){
+ const lines=d.lines.map((r,i)=>{
+  const label='第 '+(i+1)+' 款',qty=Number(r.qty);
+  if(r.name.trim().length>160)throw Error(label+' 名稱最多 160 字');
+  if(!r.name.trim())throw Error(label+' 請填商品名稱');
+  if(!Number.isInteger(qty)||qty<1||qty>100000)throw Error(label+' 請填有效件數');
+  const price=r.price===''?null:manualAmount(r.price,label+' 原單價');
+  const fixed=r.lock===''?null:manualAmount(r.lock,label+' 鎖定貨款')*qty;
+  if(price===null&&fixed===null&&d.split!=='equal')throw Error(label+' 請填原單價，或改用按件均分貨款');
+  if(!Number.isSafeInteger(price*qty)||!Number.isSafeInteger(fixed??0))throw Error(label+' 金額過大');
+  return {qty,price,fixed,gross:price*qty};
+ });
+ const qty=lines.map(l=>l.qty),complete=lines.every(l=>l.price!==null);
+ const listed=complete?sumRows(lines,l=>l.gross):null;
+ const deal=d.deal===''?listed:manualAmount(d.deal,'打包價');
+ if(deal===0&&d.deal!==''&&d.paid!==''&&Number(d.paid)>0&&d.split==='price')throw Error('無優惠請將打包價留空');
+ if(deal!==null&&listed!==null&&deal>listed)throw Error('打包價超過原價合計，請核對商品或郵費');
+ const paid=manualAmount(d.paid,'人民幣金額'),proxy=manualAmount(d.proxy,'代購費');
+ if(d.paid==='')throw Error('請填人民幣金額');
+ const domestic=[0,0],foreign=[0,0];
+ for(const [i,k] of ['ship','other'].entries()){
+  const value=manualAmount(d[k],i?'其他費用':'當地郵費');
+  (d.currency!=='CNY'&&d[k+'Unit']==='foreign'?foreign:domestic)[i]=value;
+ }
+ const feesRMB=proxy+domestic[0]+domestic[1],fx=foreign[0]+foreign[1];
+ let goods=d.mode==='goods'?paid:paid-feesRMB,converted=[0,0];
+ if(goods<0)throw Error('人民幣費用超過實付總額');
+ if(fx){
+  if(!goods)throw Error('折算外幣費用需要有效的人民幣貨款');
+  if(!deal)throw Error('折算外幣費用需要商品原價或打包價（不含郵費）');
+  if(d.mode==='goods'){
+   const n=BigInt(goods)*BigInt(fx),den=BigInt(deal);
+   converted=manualSplit(Number((n+den/2n)/den),foreign);
+  }else{
+   const [net,...fees]=manualSplit(goods,[deal,...foreign]);
+   goods=net;converted=fees;
+  }
+ }
+ const shipping=domestic[0]+converted[0],other=domestic[1]+converted[1];
+ const total=goods+shipping+other+proxy;
+ if(!Number.isSafeInteger(total)||!Number.isSafeInteger(listed??0))throw Error('金額過大');
+ const remaining=goods-sumRows(lines,l=>l.fixed||0);
+ if(remaining<0)throw Error('鎖定的商品貨款超過可分配貨款');
+ const amounts=manualSplit(remaining,lines.map(l=>l.fixed!==null?0:d.split==='equal'?l.qty:l.gross));
+ const fees={proxy:manualSplit(proxy,qty),sellerShipping:manualSplit(shipping,qty),other:manualSplit(other,qty)};
+ const discounts=manualSplit(complete?listed-deal:0,lines.map(l=>l.gross));
+ const items=d.lines.map((r,i)=>{
+  const l=lines[i],goodsCNY=(l.fixed??amounts[i])/100;
+  return {name:r.name,category:r.category,series:r.series,condition:r.condition,qty:l.qty,goodsCNY,
+   fees:Object.fromEntries(Object.entries(fees).map(([k,arr])=>[k,arr[i]/100]))};
+ });
+ const b=normalizeBatch({type:'littleWarehouseBatch',version:1,batchId:d.id,batchName:d.title,items,totalCostCNY:total/100});
+ // Keep original-currency information independent of the RMB ledger and imported HKD fields.
+ b.source=lines.map((l,i)=>({currency:d.currency,unit:l.price,discount:complete?discounts[i]:null,locked:l.fixed!==null}));
+ b.receipt={currency:d.currency,listed,deal,split:d.split,paid:total,goods,shipping,proxy,other,foreignShipping:foreign[0],foreignOther:foreign[1]};
+ return b;
+}
+function sourceFacts(src,qty){
+ if(!src||src.unit==null)return '';
+ const fmt=n=>src.currency+' '+(n/100).toFixed(2);
+ const off=src.discount;
+ return fact('原單價',fmt(src.unit))+(off==null?'':fact('每件打包優惠',fmt(off/qty))+fact('優惠後單價',fmt(src.unit-off/qty)));
+}
+function manualUnit(r,freight,hasBox){
+ const f=lineFees(r);
+ return '<div class="ledger-facts">'+sourceFacts(r.purchaseSource,1)+fact('商品貨款',yuan(r.price))+
+  fact('代購費',yuan(f.proxy||0))+fact('當地郵費',yuan(f.sellerShipping||0))+
+  fact('國際運費',hasBox||Number(f.internationalShipping)?yuan(Number(f.internationalShipping||0)+freight):'尚未分攤')+fact('其他費用',yuan(f.other||0))+
+  fact('目前到手成本',yuan(baseAmount(r)+freight),'gain')+'</div>';
+}
+
+// Local, conservative note reader. Never execute arithmetic or choose an unknown year.
+function parseManualNote(raw){
+ const d={lines:[]},warnings=[],unknown=[];
+ let s=raw.normalize('NFKC').replace(/[，,;；、]/g,'\n');
+ let international=false;
+ s=s.replace(/國際|国际/g,'國際').replace(/國際\s*(?:[邮郵运運][费費]|[运運]輸費)\s*[:=]?\s*(?:¥|人民币|人民幣)?\s*[\d.]*\s*(?:人民[币幣]|RMB|CNY|元)?/gi,()=>{
+  international=true;return '\n';
+ });
+ const currency=text=>/台[币幣]|臺幣|TWD/i.test(text)?'TWD':/港[币幣]|HKD/i.test(text)?'HKD':/日[元圓]|JPY/i.test(text)?'JPY':/人民[币幣]|CNY|RMB|¥/i.test(text)?'CNY':'';
+ function put(key,value){
+  if(d[key]!=null&&d[key]!==value)warnings.push('有多個金額，請核對');
+  d[key]=value;
+ }
+ s=s.replace(/^\s*(?:(\d{4})[年./-])?(\d{1,2})[月./-](\d{1,2})日?(?=\s|$)/,(all,y,m,day)=>{
+  if(y)d.date=y+'-'+m.padStart(2,'0')+'-'+day.padStart(2,'0');
+  else warnings.push(m+' 月 '+day+' 日未寫年份，請補付款日期');
+  return '\n';
+ });
+ s=s.replace(/(代[购購][费費]|取件[费費]|[邮郵运運][费費]|其他[费費]用?|花[费費]|[实實]付|付款|打包[价價]?|成交[价價]?)\s*[:=]?\s*(¥|人民币|人民幣)?\s*(\d+(?:\.\d+)?)\s*(台[币幣]|臺幣|港[币幣]|日[元圓]|人民[币幣]|TWD|HKD|JPY|RMB|CNY)?/gi,
+ (all,label,before,n,after)=>{
+  const c=currency(after||before||'');
+  if(/打包|成交/.test(label)){put('deal',n);if(c)put('currency',c)}
+  else if(/邮|郵|运|運|其他/.test(label)){
+   const key=label.startsWith('其他')?'other':'ship';
+   put(key,n);
+   if(c){d[key+'Unit']=c==='CNY'?'CNY':'foreign';if(c!=='CNY')put('currency',c)}
+   else warnings.push('請核對費用幣種');
+  }else if(c&&c!=='CNY')warnings.push('外幣付款或代購費請手動換算');
+  else put(/代|取件/.test(label)?'proxy':'paid',n);
+  return '\n';
+ });
+ s=s.replace(/(\d+(?:\.\d+)?)\s*(台[币幣]|臺幣|港[币幣]|日[元圓]|TWD|HKD|JPY)/gi,(_,n,c)=>{
+  put('deal',n);put('currency',currency(c));return '\n';
+ });
+ s=s.replace(/(\d+(?:\.\d+)?)\s*[÷/]\s*\d+(?:\.\d+)?(?:\s*\+\s*(\d+(?:\.\d+)?))?(?:\s*=\s*\d+(?:\.\d+)?)?/g,(_,n,fee)=>{
+  if(!d.deal)d.deal=n;
+  if(fee&&!d.proxy){d.proxy=fee;warnings.push('算式加項暫填為代購費，請核對')}
+  return '\n';
+ });
+ s=s.replace(/(\d+(?:\.\d+)?)\s*(?:人民[币幣]|CNY|RMB)/gi,(_,n)=>{put('paid',n);return '\n'});
+ for(const line of s.split(/\n/).map(x=>x.trim()).filter(Boolean)){
+  const priced=line.match(/^(.+?)\s+(?:@|單價|单价)?\s*(\d+(?:\.\d+)?)\s*[xX×*]\s*(\d+)\s*[只隻件個个]?$/);
+  const reversed=line.match(/^(.+?)\s*[xX×*]\s*(\d+)\s*(?:@|單價|单价)\s*(\d+(?:\.\d+)?)$/);
+  if(priced||reversed){
+   d.lines.push(priced?newManualLine(priced[1],priced[2],priced[3]):newManualLine(reversed[1],reversed[3],reversed[2]));continue;
+  }
+  for(const part of line.replace(/\s*([×*])\s*/g,'$1').split(/\s+/)){
+   const m=part.match(/^(.+?)[×*xX]?(\d+)[只隻件個个]?$/);
+   if(m&&/[\u3400-\u9fffa-z]/i.test(m[1])&&!/[=+/]/.test(m[1]))d.lines.push(newManualLine(m[1],'',m[2]));
+   else unknown.push(part);
+  }
+ }
+ if(international){delete d.paid;warnings.push('國際運費請另外分攤，請手動填寫不含國際運費的實付總額')}
+ if(d.lines.some(l=>!l.price))warnings.push('名稱末尾數字暫作數量，請核對名稱並補單價或選均分');
+ if(unknown.length)warnings.push('未辨識：'+unknown.join(' ').slice(0,100));
+ return {d,warnings};
+}
+function applyNote(){
+ const old=manualData();
+ if(!old.text.trim()){get('mNotice').textContent='請先貼上文字';return}
+ if(old.text.length>20000){get('mNotice').textContent='請每次貼上一筆訂單，最多 20,000 字';return}
+ const {d,warnings}=parseManualNote(old.text);
+ if(!d.lines.length&&!d.paid&&!d.deal&&!d.proxy&&!d.ship&&!d.other){
+  get('mNotice').textContent='未辨識到商品或金額，請按範例分行填寫。';return;
+ }
+ if((old.lines.some(r=>r.name||r.price||r.lock)||old.paid||old.deal||old.proxy||old.ship||old.other)&&
+   !confirm('將重新填寫商品和付款資料，替換目前草稿中的商品和金額？'))return;
+ const currency=d.currency||old.currency;
+ fillManual({...old,paid:'',deal:'',proxy:'',ship:'',other:'',mode:'total',split:'price',shipUnit:'foreign',otherUnit:'CNY',
+  ...d,currency,lines:d.lines.length?d.lines:[newManualLine()]});
+ get('mNotice').textContent=['已填入 '+d.lines.length+' 款，請核對日期、幣種、金額與數量後再儲存',...warnings].join('。');
+ updateManual();
+}
+
+const MANUAL_KEY=KEY+'_manual42';
+const manualFields=['date','status','receivedDate','region','buyer','newRegion','newBuyer','currency','title','deal','split','mode','paid','proxy','ship','shipUnit','other','otherUnit','text'];
+const mField=k=>get('m'+k[0].toUpperCase()+k.slice(1));
+let manualId,manualTab=0,manualSavedId=null,manualDraftText=null;
+function batchMode(i){
+ manualTab=i;
+ Array.from(get('mTabs').children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+ get('fileImport').hidden=i!==2;
+ get('mTextCard').hidden=i!==1;
+ get('mSaved').hidden=i===2;
+ get('mSuccess').hidden=true;
+ get('mForm').hidden=i===2;
+}
+function newManualLine(name='',price='',qty='1'){
+ return {name,qty,price,condition:'全新帶牌',category:'角落生物',series:'',lock:''};
+}
+function manualLineHtml(r,i){
+ const input=(key,ph='',props='inputmode="decimal"')=>`<input data-k="${key}" value="${esc(r[key])}" placeholder="${ph}" ${props}>`;
+ const select=(key,items)=>`<select data-k="${key}">${items.map(x=>'<option '+(r[key]===x?'selected':'')+'>'+esc(x)+'</option>').join('')}</select>`;
+ return `<div class="mLine">
+ <div class="row"><span class="mNum">${i+1}</span>${input('name','搜尋商品或輸入新名稱','aria-label="商品名稱" maxlength="160" autocomplete="off"')}
+ <button class="link" onclick="removeManual(this)">移除</button></div>
+ <div class="mSuggest"></div>
+ <div class="mFields"><label>原單價${input('price','原幣')}</label><label>數量${input('qty','','inputmode="numeric"')}</label><label>成色${select('condition',BATCH_CONDITIONS)}</label></div>
+ <details ${r.lock!==''||r.category==='其他'||r.series?'open':''}><summary>分類與鎖定貨款 <span></span></summary>
+ <div class="grid2"><label>分類${select('category',['角落生物','其他'])}</label><label>系列${input('series','選填','maxlength="160"')}</label></div>
+ <label>鎖定單隻貨款（人民幣，不含費用）${input('lock','留空自動分攤')}</label>
+ <small>僅鎖定純貨款，其他費用仍按件分攤。</small></details></div>`;
+}
+function manualLines(){
+ return Array.from(get('mRows').children,row=>Object.fromEntries(Array.from(row.querySelectorAll('[data-k]'),el=>[el.dataset.k,el.value])));
+}
+function manualData(){
+ return {id:manualId,...Object.fromEntries(manualFields.map(k=>[k,mField(k).value])),lines:manualLines()};
+}
+function addManual(){
+ const rows=get('mRows');
+ rows.insertAdjacentHTML('beforeend',manualLineHtml(newManualLine(),rows.children.length));
+ rows.lastElementChild.querySelector('input').focus();
+ updateManual();
+}
+function removeManual(btn){
+ const row=btn.closest('.mLine');
+ if(row.querySelector('input').value&&!confirm('移除這款商品？'))return;
+ row.remove();
+ const rows=get('mRows');
+ if(!rows.children.length)rows.innerHTML=manualLineHtml(newManualLine(),0);
+ rows.querySelectorAll('.mNum').forEach((el,i)=>el.textContent=i+1);
+ updateManual();
+}
+function manualSuggest(input){
+ const row=input.closest('.mLine'),host=row.querySelector('.mSuggest'),q=input.value.trim();
+ host.replaceChildren();
+ if(!q)return;
+ for(const p of db.products.filter(p=>searchMatches(productSearchFields(p),q)).slice(0,6)){
+  const btn=document.createElement('button');
+  btn.textContent=[p.name,p.category,p.series].filter(Boolean).join(' · ');
+  btn.onclick=()=>{
+   input.value=p.name;row.querySelector('[data-k=category]').value=p.category||'角落生物';
+   row.querySelector('[data-k=series]').value=p.series||'';
+   host.replaceChildren();row.querySelector('[data-k=price]').focus();updateManual();
+  };
+  host.append(btn);
+ }
+}
+function manualUnits(ship,other){
+ const c=get('mCurrency').value;
+ for(const [el,value] of [[get('mShipUnit'),ship],[get('mOtherUnit'),other]]){
+  el.replaceChildren(new Option('人民幣','CNY'));
+  if(c!=='CNY')el.add(new Option(manualCurrencies[c],'foreign'));
+  el.value=c==='CNY'?'CNY':value;
+ }
+}
+function fillManual(d={}){
+ manualId=d.id||'manual-'+id();
+ setupAgent('m');
+ for(const k of manualFields){
+  const el=mField(k);
+  if(k==='shipUnit'||k==='otherUnit')continue;
+  el.value=d[k]??({currency:'TWD',mode:'total',split:'price'}[k]||'');
+  if(k==='region'||k==='buyer')el.onchange();
+ }
+ toggleReceipt('m');
+ manualUnits(d.shipUnit||'foreign',d.otherUnit||'CNY');
+ get('mRows').innerHTML=(d.lines||[newManualLine()]).map(manualLineHtml).join('');
+ get('mNotice').textContent='';get('mError').textContent='';
+ updateManual(false);
+}
+function storeManual(d){
+ try{
+  if(localStorage.getItem(MANUAL_KEY)!==manualDraftText)throw Error('其他分頁已修改草稿，請重新載入');
+  const text=d?JSON.stringify(d):null;
+  if(d)localStorage.setItem(MANUAL_KEY,text);
+  else localStorage.removeItem(MANUAL_KEY);
+  manualDraftText=text;
+  get('mSaved').textContent=d?'草稿已存於本機':'';
+ }catch(e){get('mSaved').textContent=e.name==='QuotaExceededError'?'草稿未存，空間不足':'草稿未存，請檢查其他分頁'}
+}
+function discardManual(){
+ if(!confirm('清空本機這筆未儲存的草稿？'))return;
+ storeManual(null);fillManual();
+}
+function updateManual(save=true){
+ const d=manualData();
+ if(save)storeManual(d);
+ get('mError').textContent='';
+ get('mCount').textContent=d.lines.length+' 款 · '+sumRows(d.lines,l=>Number(l.qty)||0)+' 件';
+ get('mCode').textContent=d.currency;
+ const total=d.mode==='total';
+ get('mPayLabel').firstElementChild.textContent=total?'實付總額 ¥':'純商品貨款 ¥';
+ get('mHint').textContent=total?'已含下列費用，請勿計入國際運費。':'未含任何費用，系統會加上下列費用。';
+ const listed=sumRows(d.lines,l=>Number(l.price)*Number(l.qty));
+ const known=d.lines.every(l=>l.price!=='')&&Number.isFinite(listed);
+ get('mGross').textContent=known?'原價合計 '+d.currency+' '+listed.toFixed(2)+(d.deal!==''&&Number(d.deal)<=listed?' · 優惠 '+(listed-d.deal).toFixed(2):''):'打包價只填商品總價，不含運費。';
+ const labels=get('mRows').querySelectorAll('summary span');
+ labels.forEach((el,i)=>el.textContent=d.lines[i].lock!==''?'已鎖定':'');
+ const preview=get('mPreview');
+ try{
+  const b=calculateManual(d),a=b.receipt;
+  preview.innerHTML=`<div class="hero"><small>本單實付 · 共 ${b.sums.qty} 件</small><div class="row"><b>${batchMoney(a.paid)}</b><small>未含國際運費</small></div></div>
+   <div class="ledger-facts">${fact('商品貨款',batchMoney(a.goods))}${fact('代購費',batchMoney(a.proxy))}${fact('當地郵費',batchMoney(a.shipping))}${a.other?fact('其他費用',batchMoney(a.other)):''}</div>
+   <small>下方為單隻平均成本，展開查看各款合計。分攤尾差按分入帳。</small>`+
+   b.rows.map((r,i)=>{
+    const avg=batchMoney(r.total/r.qty);
+    labels[i].textContent=(b.source[i].locked?'已鎖定 · ':'')+avg+'／隻';
+    const existing=db.products.some(p=>p.name.trim()===r.name&&(p.category||'角落生物')===r.category);
+    return `<details class="mCost"><summary>${esc(r.name)} × ${r.qty}　<b>${avg}／隻</b>
+     <small>${existing?'已有商品':'新商品'} · ${esc(r.condition)} · 合計 ${batchMoney(r.total)}</small></summary>
+     <div class="ledger-facts">${sourceFacts(b.source[i],r.qty)}${fact('整款貨款',batchMoney(r.goods))}${fact('代購費',batchMoney(r.fees.proxy))}${fact('當地郵費',batchMoney(r.fees.sellerShipping))}${fact('其他費用',batchMoney(r.fees.other))}</div></details>`;
+   }).join('');
+ }catch(e){preview.replaceChildren();const hint=document.createElement('small');hint.textContent=e.message;preview.append(hint)}
+}
+function initManual(){
+ get('mStatus').insertAdjacentHTML('beforeend',optionsHTML(ORDER_STATES));
+ for(const [c,label] of Object.entries(manualCurrencies))get('mCurrency').add(new Option(label+' '+c,c));
+ let d;
+ try{manualDraftText=localStorage.getItem(MANUAL_KEY);d=JSON.parse(manualDraftText)}catch{}
+ if(d&&batchExists(d.id)){storeManual(null);d=null}
+ try{fillManual(d||{});if(d)get('mSaved').textContent='已恢復本機草稿'}
+ catch{fillManual();get('mSaved').textContent='草稿讀取失敗'}
+ batchMode(d?.text?1:0);
+ const form=get('mForm');
+ form.addEventListener('input',e=>{
+  if(e.target.tagName==='SELECT')return;
+  if(e.target.dataset.k==='name')manualSuggest(e.target);
+  updateManual();
+ });
+ form.addEventListener('change',e=>{
+  const el=e.target;
+  if(el.id==='mRegion'&&regionCurrencies[el.value])get('mCurrency').value=regionCurrencies[el.value];
+  if(el.id==='mRegion'||el.id==='mCurrency')manualUnits(get('mShip').value?get('mShipUnit').value:'foreign',get('mOtherUnit').value);
+  updateManual();
+ });
+ form.addEventListener('focusin',e=>{
+  if(!e.target.closest('.mSuggest'))form.querySelectorAll('.mSuggest').forEach(h=>h.replaceChildren());
+  if(e.target.dataset.k==='name')manualSuggest(e.target);
+ });
+}
+function commitManual(){
+ if(get('mForm').hidden)return;
+ const d=manualData();
+ let b,next,name;
+ try{
+  b=calculateManual(d);
+  const agent=readAgent('m');
+  name=d.title.trim()||[d.date,agentLabel(agent),b.rows[0].name+(b.rows.length>1?' 等':'')].filter(Boolean).join(' · ').slice(0,100);
+  next=makeBatchDB(db,b,d.date,name,d.status,d.receivedDate).next;
+  const rows=next.tx.slice(db.tx.length);
+  rows.forEach((t,i)=>t.purchaseSource=b.source[i]);
+  next.importedBatches.at(-1).manualReceipt=b.receipt;
+  setOrderAgent(next,rows,agent);
+  if(!confirm('確認登記 '+b.sums.qty+' 件，實付 '+batchMoney(b.sums.total)+'（未含國際運費）？\n'+(d.status==='已收貨'?'將計入庫存並重新核算歷史銷售。':'尚未收貨，暫不計入現貨。')))return;
+  commitData(next,true);
+ }catch(e){get('mError').textContent=e.message;return}
+ manualSavedId=b.id;
+ storeManual(null);
+ get('mForm').hidden=true;
+ const done=get('mSuccess');
+ done.hidden=false;
+ done.innerHTML=`<h3>${d.status==='已收貨'?'已入庫':'訂單已登記 · 待收貨'}</h3><p>${esc(name)}</p>
+  <div class="row"><span>${b.rows.length} 款 · ${b.sums.qty} 件</span><b>${batchMoney(b.sums.total)}</b></div>
+  <button class="primary" onclick="nextManual()">繼續錄入下一單</button>
+  <button onclick="manualFreight()">前往國際分攤</button>
+  <button onclick="viewManualOrder()">查看本批商品</button>`;
+ fillManual();renderAll();window.scrollTo(0,0);
+}
+function nextManual(){
+ batchMode(manualTab);
+}
+function viewManualOrder(batchId=manualSavedId){
+ const b=db.importedBatches.find(b=>b.id===batchId);
+ if(!b)return;
+ get('orderFilter').value='all';get('orderSearch').value=b.name;orderAgent=null;
+ renderOrders();go('orders');
+ const i=ordersCache.findIndex(o=>o.batchId===b.id);
+ const details=get('orderList').children[i]?.querySelector('details');
+ if(details){details.open=true;details.scrollIntoView({block:'center'})}
+}
+function manualFreight(batchId=manualSavedId){
+ if(freightEditingId){
+  toast('正在編輯其他包裹，請先完成或取消編輯');go('freight');return;
+ }
+ const rows=db.tx.filter(t=>t.batchId===batchId&&freightEligibility(t).ok&&!freightChoices.has(t.id));
+ if(rows.length&&freightChoices.size&&!confirm('將本批加入現有國際運費草稿？原選項會保留。'))return;
+ for(const t of rows)freightChoices.set(t.id,{txId:t.id,qty:availableFreightQty(t),mode:'weighted',weight:1,fixed:''});
+ get('chosenQuery').value='';clearFreightSearch();go('freight');stepFreight(1);
+ if(!rows.length)toast('沒有可新增的明細，請核對已選商品或包裹紀錄');
+}
+
 setupNav();
 if(readFailure)get('home').insertAdjacentHTML('afterbegin','<div class="notice">本機原始資料異常，已暫停寫入。<button onclick="exportData()">下載原始資料</button></div>');
 get('homeMonth').value=dateNow().slice(0,7);
-setupAgent('tx');setupAgent('batch');
+setupAgent('tx');setupAgent('batch');initManual();
 get('freightDate').value=dateNow();toggleExtra();freightFilters();loadFreight();renderAll();
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
 </script></body></html>
