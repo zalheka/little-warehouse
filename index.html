@@ -30,6 +30,7 @@ input,select,textarea,button{touch-action:manipulation}
 
 .order-chip{white-space:nowrap;padding:5px 9px;border-radius:9px;font-size:12px;font-weight:600}.order-chip.done{background:var(--greenbg);color:var(--green)}.order-chip.waiting{background:#fbf0dd;color:#8a6938}.role-tag{color:var(--green);background:var(--greenbg);padding:3px 8px;border-radius:14px;font-size:11px;line-height:1.4}.card[id$="EditCard"]{scroll-margin-top:70px}details summary{font-size:13px;color:var(--green);cursor:pointer}.series-groups{align-items:center}button:disabled{opacity:.5}
  .freight-check{display:flex;gap:8px;align-items:center;color:var(--ink);line-height:1.5}.freight-check input,.freight-choice input{width:20px;height:20px;flex:0 0 20px;accent-color:var(--green);padding:0}.freight-choice{display:flex;gap:9px;align-items:flex-start;margin:0;padding:10px 0;border-top:1px solid var(--line);color:var(--ink);font-size:13px}.freight-group{margin-top:10px;padding:12px 10px;border:1px solid var(--line);border-radius:12px}.freight-group>.row{margin-bottom:9px}.freight-group button{white-space:nowrap}.freight-group .muted{overflow-wrap:anywhere}.freight-group b{overflow-wrap:anywhere}#freightSelected .item>div:first-child>div{min-width:0;overflow-wrap:anywhere}
+ .tx-choice{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;gap:8px;padding:10px 8px;margin:5px 0;border:1px solid var(--line);background:#fff;min-width:0}.tx-choice>span:first-child{min-width:0;overflow-wrap:anywhere}.tx-choice>span:first-child>.muted{display:block}.tx-choice.chosen{border-color:var(--green);background:var(--greenbg)}#txPickerList{max-height:330px;overflow-y:auto;padding:0 3px}#txPicked{flex:1;min-width:0;overflow-wrap:anywhere}#txNewProductCard{border:1px solid var(--line);padding:12px;border-radius:12px;margin:10px 0;background:#faf9f5;scroll-margin-top:65px}.freight-block-reason{color:#a06f42;font-size:12px;margin-top:3px}.freight-choice input:disabled{opacity:.45}.freight-choice input:disabled+div{opacity:.82}
 </style></head>
 <body>
 <header><h1>小倉庫 📦</h1><p>每一款娃娃一個倉庫，進貨、成色、分組、賣出與成本都幫你記好。</p></header>
@@ -49,10 +50,10 @@ input,select,textarea,button{touch-action:manipulation}
 <div class="card hidden" id="productEditCard" style="margin-top:10px">
 <div class="row"><b id="productEditTitle">編輯商品</b><button class="small" onclick="cancelProductEdit()">關閉</button></div>
 <label for="productEditName">商品名稱</label><input id="productEditName" oninput="onProductName()" placeholder="例如：睡衣灰尘">
-<label for="productEditCharacter">角色標籤（選填）</label><div class="row"><input id="productEditCharacter" oninput="onRoleManual()" placeholder="例如：炸虾"><button class="small" style="white-space:nowrap" onclick="suggestRole()">自動識別</button></div>
+<label for="productEditCharacter">角色標籤（選填）</label><div class="row"><select id="productEditCharacter" onchange="onRoleManual()"><option value="">未分類／待確認</option><option>白熊</option><option>绿鹅</option><option>炸猪排</option><option>猫</option><option>水龙</option><option>炸虾</option><option>灰尘</option><option>幽灵</option><option>小山</option><option>蓝鹅</option><option>炸鱼</option><option>天妇罗</option><option>包袱</option><option>小草</option><option>圆子</option><option>其他</option></select><button class="small" style="white-space:nowrap" onclick="suggestRole()">自動識別</button></div>
 <label for="productEditSeries">系列分組（選填）</label><input id="productEditSeries" placeholder="例如：睡衣">
 <label for="productEditCategory">商品分類</label><select id="productEditCategory" onchange="onProductName()"><option>角落生物</option><option>其他</option></select>
-<p class="muted">改名不會建立新倉庫；原本的庫存、成本及交易紀錄會保留。</p>
+<div id="productOldRole" class="muted"></div><p class="muted">改名不會建立新倉庫；原本的庫存、成本及交易紀錄會保留。</p>
 <div id="productEditError" class="red" role="alert"></div><div class="actions"><button class="primary" onclick="saveProductEdit()">儲存商品</button><button onclick="cancelProductEdit()">取消</button></div>
 </div><div id="productList" class="card" style="margin-top:10px"></div>
 </section>
@@ -60,7 +61,9 @@ input,select,textarea,button{touch-action:manipulation}
 <div class="row"><div class="section-title">新增一筆交易</div><button class="small" onclick="document.querySelector('[data-tab=batch]').click()">批量入庫</button></div>
 <div class="card">
 <div class="grid2"><div><label>交易類型</label><select id="txType" onchange="toggleExtra()"><option value="buy">進貨</option><option value="sell">賣出</option></select></div><div><label id="txDateLabel">付款日期</label><input type="date" id="txDate"></div></div>
-<div id="txPurchaseFields"><label for="txStatus">物流／收貨狀態</label><select id="txStatus" onchange="toggleReceipt('tx')"><option value="">請選擇目前狀態</option><option>未出貨</option><option>賣家已出貨</option><option>運輸中</option><option>已收貨</option></select><div id="txReceivedWrap" class="hidden"><label for="txReceivedDate">實際收貨日期</label><input type="date" id="txReceivedDate"></div><p class="muted">未收貨的商品只記付款，不會增加可出售現貨。</p></div><label>選擇商品倉庫</label><select id="txProduct"></select>
+<div id="txPurchaseFields"><label for="txStatus">物流／收貨狀態</label><select id="txStatus" onchange="toggleReceipt('tx')"><option value="">請選擇目前狀態</option><option>未出貨</option><option>賣家已出貨</option><option>運輸中</option><option>已收貨</option></select><div id="txReceivedWrap" class="hidden"><label for="txReceivedDate">實際收貨日期</label><input type="date" id="txReceivedDate"></div><p class="muted">未收貨的商品只記付款，不會增加可出售現貨。</p></div><label>選擇商品倉庫</label><input type="hidden" id="txProduct"><div class="row"><div id="txPicked"><span class="muted">尚未選擇商品</span></div><button class="small" id="txPickerToggle" onclick="toggleTxPicker()">搜尋商品</button><button class="small primary" onclick="startTxNew()">＋ 新建</button></div>
+<div id="txPickerPanel" style="margin:12px 0"><input id="txProductSearch" placeholder="搜尋名稱、角色、系列（簡繁皆可）" oninput="txPickerPage=0;renderTxProductPicker()"><select id="txProductRole" onchange="txPickerPage=0;renderTxProductPicker()" style="margin-top:8px"><option value="">全部角色</option><option>白熊</option><option>绿鹅</option><option>炸猪排</option><option>猫</option><option>水龙</option><option>炸虾</option><option>灰尘</option><option>幽灵</option><option>小山</option><option>蓝鹅</option><option>炸鱼</option><option>天妇罗</option><option>包袱</option><option>小草</option><option>圆子</option><option>其他</option></select><div id="txPickerList" style="margin-top:8px"></div><div id="txPickerPages" class="actions" style="align-items:center"></div></div>
+<div class="hidden" id="txNewProductCard"><div class="row"><b>新建商品倉庫</b><button class="small" onclick="cancelTxNew()">取消</button></div><label for="txNewName">商品名稱</label><input id="txNewName" oninput="onTxNewName()" placeholder="例如：睡衣水龙"><label for="txNewCategory">分類</label><select id="txNewCategory" onchange="onTxNewName()"><option>角落生物</option><option>其他</option></select><label for="txNewCharacter">角色標籤</label><select id="txNewCharacter" onchange="txNewRoleManual=true"><option value="">未分類／待確認</option><option>白熊</option><option>绿鹅</option><option>炸猪排</option><option>猫</option><option>水龙</option><option>炸虾</option><option>灰尘</option><option>幽灵</option><option>小山</option><option>蓝鹅</option><option>炸鱼</option><option>天妇罗</option><option>包袱</option><option>小草</option><option>圆子</option><option>其他</option></select><label for="txNewSeries">系列分組（選填）</label><input id="txNewSeries" placeholder="例如：睡衣"><div id="txNewError" class="red" role="alert"></div><div class="actions"><button class="primary" onclick="saveTxNew()">建立並選擇商品</button></div><p class="muted">已填的交易日期、數量及費用不會清空。</p></div>
 <div class="grid2"><div><label>數量</label><input type="number" id="txQty" min="1" step="1" placeholder="例如 3"></div><div><label>貨幣</label><select id="txCurrency"><option value="CNY">人民幣 ¥</option></select></div></div>
 <label>這批娃娃的成色</label><select id="txCondition"><option>全新帶牌</option><option>全新無牌</option><option>二手良好</option><option>有瑕疵</option><option>有脏污</option><option>其他</option><option>未分類</option></select>
 <p class="muted">同款娃娃可以分別記錄不同成色。賣出時選擇實際售出的成色，庫存會分開扣除。舊交易沒有成色資料時會歸在「未分類」。</p>
@@ -114,8 +117,8 @@ input,select,textarea,button{touch-action:manipulation}
 <div class="section-title" style="margin-top:16px">選擇箱內商品</div>
 <input id="freightSearch" placeholder="搜尋商品、採購批次、付款日期或備註" oninput="freightPage=0;renderFreightPicker()">
 <div class="grid2"><div><label for="freightFrom">採購日期起</label><input type="date" id="freightFrom" onchange="freightPage=0;renderFreightPicker()"></div><div><label for="freightTo">採購日期迄</label><input type="date" id="freightTo" onchange="freightPage=0;renderFreightPicker()"></div></div>
-<label class="freight-check"><input type="checkbox" id="freightAllowPrepaid" onchange="freightPage=0;renderFreightPicker();renderFreightPreview()"> 顯示進貨時已記國際郵費的明細（僅在另有一筆運費時追加）</label>
-<div class="actions"><button class="small" onclick="selectAllFreightMatches()">全選目前篩選結果</button><button class="small primary" id="freightJump" onclick="get('freightSelectedCard').scrollIntoView?.({behavior:'smooth',block:'start'})">查看已選商品</button></div><div id="freightPicker"></div>
+<label class="freight-check"><input type="checkbox" id="freightAllowPrepaid" onchange="freightPage=0;renderFreightPicker();renderFreightPreview()"> 允許追加另一筆國際運費（已有運費的商品也會顯示，預設不可選）</label>
+<div class="actions"><button class="small" onclick="selectAllFreightMatches()">全選目前篩選結果</button><button class="small primary" id="freightJump" onclick="get('freightSelectedCard').scrollIntoView?.({behavior:'smooth',block:'start'})">查看已選商品</button></div><div class="row" style="margin-top:10px"><span id="freightSearchStatus" class="muted"></span><button class="small" onclick="clearFreightSearch()">清除搜尋／日期</button></div><div id="freightPicker"></div>
 <div id="freightPagination" class="actions"></div>
 </div>
 <div class="card" id="freightSelectedCard" style="scroll-margin-top:66px">
@@ -141,7 +144,7 @@ input,select,textarea,button{touch-action:manipulation}
 <label>資料筆數</label><div id="dataCounts" class="muted"></div></div>
 <div class="card"><b>核算規則</b><p class="muted">統一使用人民幣記帳。進貨支出按實際付款日計入；只有已收貨商品按實際收貨日增加庫存及移動平均成本，賣出時結轉銷售成本。舊版已入庫商品保留原有庫存，收貨日期不擅自填寫。國際包裹運費按實付日期計一次支出，並回補所選進貨成本；曾售出的商品也會重新核算毛利。</p></div>
 </section>
-</main><footer>小倉庫 3.3 · 請定期匯出備份，保護你的交易紀錄</footer>
+</main><footer>小倉庫 3.4 · 請定期匯出備份，保護你的交易紀錄</footer>
 <script>
 const KEY='littleWarehouse_v2';let db=load();
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{products:[],tx:[]}}catch(e){return{products:[],tx:[]}}}
@@ -165,7 +168,7 @@ function renderProducts(){
  let groups=[...new Set(db.products.map(p=>(p.series||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-TW'));
  let groupEl=document.getElementById('seriesGroups');
  groupEl.innerHTML='<button class="group-chip '+(group==='全部'?'active':'')+'" onclick="setSeriesGroup(\'全部\')">全部分組</button>'+groups.map(g=>'<button class="group-chip '+(group===g?'active':'')+'" onclick="setSeriesGroup('+esc(JSON.stringify(g))+')">'+esc(g)+' · '+db.products.filter(p=>(p.series||'').trim()===g).length+'</button>').join('');
- let list=db.products.filter(p=>(cat==='全部'||(p.category||'角落生物')===cat)&&(group==='全部'||(p.series||'').trim()===group)&&(!role||p.character===role)&&(p.name+' '+p.character+' '+p.series).toLowerCase().includes(q));
+ let list=db.products.filter(p=>(cat==='全部'||(p.category||'角落生物')===cat)&&(group==='全部'||(p.series||'').trim()===group)&&(!role||p.character===role)&&searchMatches(productSearchFields(p),q));
  let el=document.getElementById('productList');
  if(!list.length){el.innerHTML='<div class="empty">找不到符合條件的商品。試試其他分組或搜尋詞。</div>';return}
  el.innerHTML=list.map(p=>{
@@ -176,7 +179,7 @@ function renderProducts(){
 }
 function setSeriesGroup(g){let el=document.getElementById('seriesGroupFilter');if(!el){el=document.createElement('input');el.type='hidden';el.id='seriesGroupFilter';document.getElementById('seriesGroups').after(el)}el.value=g;renderProducts()}
 
-function quickTx(pid,type){document.querySelector('[data-tab="trade"]').click();document.getElementById('txProduct').value=pid;document.getElementById('txType').value=type;toggleExtra();document.getElementById('txHint').textContent='目前商品：'+db.products.find(p=>p.id===pid).name}
+function quickTx(pid,type){document.querySelector('[data-tab="trade"]').click();document.getElementById('txType').value=type;selectTxProduct(pid);toggleExtra();document.getElementById('txHint').textContent='目前商品：'+db.products.find(p=>p.id===pid).name}
 function toggleExtra(){
  let buy=get('txType').value==='buy';get('extraFields').classList.toggle('hidden',!buy);get('txPurchaseFields').classList.toggle('hidden',!buy);
  get('priceLabel').textContent=buy?'商品進價（每件）':'賣出價格（每件）';get('txDateLabel').textContent=buy?'付款日期':'賣出日期';
@@ -205,7 +208,7 @@ function showHistory(pid){let p=db.products.find(x=>x.id===pid);let rows=db.tx.f
  t.type==='buy'?'實際成本 '+money(paidAmount(t),t.currency):'',
  t.note?'備註：'+t.note:''
  ].filter(Boolean).join('\n')).join('\n\n');alert(p.name+'\n\n'+(txt||'尚無交易紀錄'))}
-function renderHome(){let s={buy:0,sell:0,profit:0,stock:0,pendingQty:0,pendingCost:0};for(let p of db.products){let x=productStats(p.id,'CNY');s.buy+=x.spent;s.sell+=x.revenue;s.profit+=x.profit;s.stock+=x.qty;s.pendingQty+=x.pendingQty;s.pendingCost+=x.pendingCost}document.getElementById('homeMetrics').innerHTML=`<div class="metric"><span class="muted">累計進貨支出</span><b>${money(s.buy,'CNY')}</b></div><div class="metric"><span class="muted">累計銷售收入</span><b>${money(s.sell,'CNY')}</b></div><div class="metric"><span class="muted">累計已實現毛利</span><b class="${s.profit>=0?'green':'red'}">${money(s.profit,'CNY')}</b></div><div class="metric"><span class="muted">目前現貨庫存</span><b>${s.stock} 件</b></div><div class="metric"><span class="muted">待收貨</span><b>${s.pendingQty} 件</b></div><div class="metric"><span class="muted">待收貨已付成本</span><b>${money(s.pendingCost,'CNY')}</b></div>`;let recent=[...db.tx,...freightBoxes(db).map(b=>({type:'freight',date:b.date,created:b.created,box:b}))].sort((a,b)=>b.date.localeCompare(a.date)||(b.created||0)-(a.created||0)).slice(0,8);document.getElementById('recent').innerHTML=recent.length?recent.map(t=>t.type==='freight'?`<div class="item row"><div><b>${esc(t.box.name)}</b><div class="muted">${t.date} · 國際運費</div></div><b class="red">-${freightMoney(t.box.totalCents)}</b></div>`:`<div class="item row"><div><b>${esc(db.products.find(p=>p.id===t.pid)?.name||'已刪除商品')}</b><div class="muted">${t.date} · ${t.type==='buy'?'付款／'+receiptState(t):'賣出'} ${t.qty} 件</div></div><b class="${t.type==='buy'?'red':'green'}">${t.type==='buy'?'-':'+'}${money(baseAmount(t),t.currency)}</b></div>`).join(''):'<div class="empty">還沒有交易紀錄</div>';let stock=db.products.filter(p=>productStats(p.id,'CNY').qty>0);document.getElementById('stockPeek').innerHTML=stock.length?stock.slice(0,6).map(p=>`<div class="item row"><span>${esc(p.name)}</span><b>${productStats(p.id,'CNY').qty} 件</b></div>`).join(''):'<div class="empty">目前沒有庫存</div>'}
+function renderHome(){let s={buy:0,sell:0,profit:0,stock:0,stockCost:0,pendingQty:0,pendingCost:0};for(let p of db.products){let x=productStats(p.id,'CNY');s.buy+=x.spent;s.sell+=x.revenue;s.profit+=x.profit;s.stock+=x.qty;if(x.qty>0)s.stockCost+=x.cost;s.pendingQty+=x.pendingQty;s.pendingCost+=x.pendingCost}document.getElementById('homeMetrics').innerHTML=`<div class="metric"><span class="muted">累計進貨支出</span><b>${money(s.buy,'CNY')}</b></div><div class="metric"><span class="muted">累計銷售收入</span><b>${money(s.sell,'CNY')}</b></div><div class="metric"><span class="muted">累計已實現毛利</span><b class="${s.profit>=0?'green':'red'}">${money(s.profit,'CNY')}</b></div><div class="metric"><span class="muted">目前現貨庫存</span><b>${s.stock} 件</b></div><div class="metric"><span class="muted">目前現貨總成本</span><b>${money(s.stockCost,'CNY')}</b></div><div class="metric"><span class="muted">待收貨</span><b>${s.pendingQty} 件</b></div><div class="metric"><span class="muted">待收貨已付成本</span><b>${money(s.pendingCost,'CNY')}</b></div><div class="metric"><span class="muted">現貨＋待收貨成本</span><b>${money(s.stockCost+s.pendingCost,'CNY')}</b></div>`;let recent=[...db.tx,...freightBoxes(db).map(b=>({type:'freight',date:b.date,created:b.created,box:b}))].sort((a,b)=>b.date.localeCompare(a.date)||(b.created||0)-(a.created||0)).slice(0,8);document.getElementById('recent').innerHTML=recent.length?recent.map(t=>t.type==='freight'?`<div class="item row"><div><b>${esc(t.box.name)}</b><div class="muted">${t.date} · 國際運費</div></div><b class="red">-${freightMoney(t.box.totalCents)}</b></div>`:`<div class="item row"><div><b>${esc(db.products.find(p=>p.id===t.pid)?.name||'已刪除商品')}</b><div class="muted">${t.date} · ${t.type==='buy'?'付款／'+receiptState(t):'賣出'} ${t.qty} 件</div></div><b class="${t.type==='buy'?'red':'green'}">${t.type==='buy'?'-':'+'}${money(baseAmount(t),t.currency)}</b></div>`).join(''):'<div class="empty">還沒有交易紀錄</div>';let stock=db.products.filter(p=>productStats(p.id,'CNY').qty>0);document.getElementById('stockPeek').innerHTML=stock.length?stock.slice(0,6).map(p=>`<div class="item row"><span>${esc(p.name)}</span><b>${productStats(p.id,'CNY').qty} 件</b></div>`).join(''):'<div class="empty">目前沒有庫存</div>'}
 function periodOK(date,range){
  if(range==='all')return true;
  let now=new Date(),today=dateNow();if(range==='month')return date.slice(0,7)===today.slice(0,7);
@@ -223,9 +226,9 @@ function calcPeriod(c,range){
  return{buy,sell,cogs,profit:sell-cogs,international}
 }
 function renderStats(){let range=document.getElementById('statRange').value,c='CNY',s=calcPeriod(c,range);document.getElementById('statsBody').innerHTML=`<div class="metrics" style="margin-top:14px"><div class="metric"><span class="muted">進貨支出</span><b class="red">${money(s.buy,c)}</b></div><div class="metric"><span class="muted">銷售收入</span><b class="green">${money(s.sell,c)}</b></div><div class="metric"><span class="muted">銷售成本</span><b>${money(s.cogs,c)}</b></div><div class="metric"><span class="muted">已實現毛利</span><b class="${s.profit>=0?'green':'red'}">${money(s.profit,c)}</b></div></div><p class="muted">現金淨流入（銷售收入 − 進貨支出）：${money(s.sell-s.buy,c)}。此數字與已實現毛利不同。<br>其中國際運費（已含在進貨支出）：${money(s.international,c)}。</p>`;let months={};for(let t of db.tx.filter(t=>t.currency===c)){let m=t.date.slice(0,7);months[m]??={buy:0,sell:0,profit:0};if(t.type==='buy')months[m].buy+=baseAmount(t)}if(c==='CNY')for(let b of freightBoxes(db)){let m=b.date.slice(0,7);months[m]??={buy:0,sell:0,profit:0};months[m].buy+=b.totalCents/100}let ids=[...new Set(db.tx.filter(t=>t.currency===c).map(t=>t.pid))];for(let pid of ids)for(let row of accountInventory(db,pid,c).sales){let m=row.t.date.slice(0,7);months[m]??={buy:0,sell:0,profit:0};months[m].sell+=row.rev;months[m].profit+=row.rev-row.cogs}let keys=Object.keys(months).sort().reverse().slice(0,12);document.getElementById('monthlyTable').innerHTML=keys.length?`<table><thead><tr><th>月份</th><th>進貨</th><th>收入</th><th>毛利</th></tr></thead><tbody>${keys.map(m=>`<tr><td>${m}</td><td>${money(months[m].buy,c)}</td><td>${money(months[m].sell,c)}</td><td>${money(months[m].profit,c)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">尚無資料</div>'}
-function renderAll(){if(scanRoles(db)){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){console.warn("無法儲存自動角色標籤",e)}}renderOrders();renderBatchHistory();renderFreight();renderProducts();renderHome();renderStats();document.getElementById('txProduct').innerHTML=db.products.length?db.products.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join(''):'<option value="">請先新增商品</option>';document.getElementById('dataCounts').textContent=`商品倉庫 ${db.products.length} 個 · 交易紀錄 ${db.tx.length} 筆 · 國際包裹 ${freightBoxes(db).length} 個`}
+function renderAll(){if(scanRoles(db)){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){console.warn("無法儲存自動角色標籤",e)}}renderOrders();renderBatchHistory();renderFreight();renderProducts();renderHome();renderStats();renderTxProductPicker();document.getElementById('dataCounts').textContent=`商品倉庫 ${db.products.length} 個 · 交易紀錄 ${db.tx.length} 筆 · 國際包裹 ${freightBoxes(db).length} 個`}
 function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='小倉庫備份_'+dateNow()+'.json';a.click();URL.revokeObjectURL(a.href)}
-function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.products)||!Array.isArray(x.tx))throw 0;if(!confirm('匯入會覆蓋目前這個瀏覽器的資料，確定繼續？'))return;db=x;resetFreight();persist();alert('匯入完成！')}catch(err){alert('檔案格式不正確，無法匯入。')}};r.readAsText(f);e.target.value=''}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.products)||!Array.isArray(x.tx))throw 0;if(!confirm('匯入會覆蓋目前這個瀏覽器的資料，確定繼續？'))return;db=x;get('txProduct').value='';txPickerOpen=true;cancelTxNew();resetFreight();persist();alert('匯入完成！')}catch(err){alert('檔案格式不正確，無法匯入。')}};r.readAsText(f);e.target.value=''}
 // 3.1: batch imports are append-only and all validation occurs before saving.
 const BATCH_CONDITIONS=['全新帶牌','全新無牌','二手良好','有瑕疵','有脏污','其他','未分類'];
 const BATCH_FEE_KEYS=['sellerShipping','proxy','internationalShipping','other'];
@@ -342,7 +345,7 @@ function renderBatchPreview(b){
  batchEl('batchMetrics').innerHTML=[['採購數量',b.sums.qty+' 件'],['貨款',batchMoney(b.sums.goods)],['額外費用',batchMoney(b.sums.fees)],['合計成本',batchMoney(b.sums.total)]].map(([k,v])=>'<div class="metric"><span class="muted">'+k+'</span><b>'+v+'</b></div>').join('');
  const s=b.summary;
  batchEl('batchSummary').innerHTML=s.listedTotalHKD!=null?'<p class="muted">原始港幣 HK$'+s.listedTotalHKD.toFixed(2)+' · 優惠 HK$'+(s.sellerDiscountHKD||0).toFixed(2)+' · 實付 HK$'+(s.actualPaidHKD||0).toFixed(2)+'</p>':'';
- batchEl('batchRows').innerHTML='<table><thead><tr><th>商品／系列</th><th>成色／數量</th><th>總成本</th></tr></thead><tbody>'+b.rows.map(r=>'<tr><td>'+esc(r.name)+'<div class="muted">'+esc(r.series||'未分組')+((r.character||(r.category==='角落生物'?inferCharacter(r.name):''))?' · '+esc(r.character||inferCharacter(r.name)):'')+(r.originalHKD!=null?' · HK$'+r.originalHKD.toFixed(2):'')+'</div></td><td>'+esc(r.condition)+'<div class="muted">'+r.qty+' 件</div></td><td style="white-space:nowrap">'+batchMoney(r.total)+'</td></tr>').join('')+'</tbody></table>';
+ batchEl('batchRows').innerHTML='<table><thead><tr><th>商品／系列</th><th>成色／數量</th><th>總成本</th></tr></thead><tbody>'+b.rows.map(r=>'<tr><td>'+esc(r.name)+'<div class="muted">'+esc(r.series||'未分組')+((canonicalRole(r.character)||(r.category==='角落生物'?inferCharacter(r.name):''))?' · '+esc(canonicalRole(r.character)||(r.category==='角落生物'?inferCharacter(r.name):'')):'')+(r.originalHKD!=null?' · HK$'+r.originalHKD.toFixed(2):'')+'</div></td><td>'+esc(r.condition)+'<div class="muted">'+r.qty+' 件</div></td><td style="white-space:nowrap">'+batchMoney(r.total)+'</td></tr>').join('')+'</tbody></table>';
  batchEl('batchPreview').classList.remove('hidden');
 }
 function makeBatchDB(data,b,date,name,status,received){
@@ -354,7 +357,7 @@ function makeBatchDB(data,b,date,name,status,received){
   let matches=next.products.filter(p=>p.name.trim()===row.name&&(p.category||'角落生物')===row.category);
   if(matches.length>1)throw Error('「'+row.name+'」存在多個同名同分類商品，請先在商品倉庫核對。');
   let p=matches[0];
-  if(!p){p={id:id(),name:row.name,category:row.category,series:row.series,character:row.character||(row.category==='角落生物'?inferCharacter(row.name):''),characterAuto:!row.character&&row.category==='角落生物'&&!!inferCharacter(row.name),characterAutoScanned:true,created:date};next.products.push(p);added++}
+  if(!p){p={id:id(),name:row.name,category:row.category,series:row.series,character:canonicalRole(row.character)||(row.category==='角落生物'?inferCharacter(row.name):''),legacyCharacter:row.character&&!canonicalRole(row.character)?row.character:'',characterAuto:!canonicalRole(row.character)&&row.category==='角落生物'&&!!inferCharacter(row.name),characterAutoScanned:true,roleRuleVersion:ROLE_VERSION,created:date};next.products.push(p);added++}
   else if(!p.series&&row.series)p.series=row.series;
   let notes=[name];
   if(row.originalHKD!==null)notes.push('原價 HK$'+row.originalHKD.toFixed(2));
@@ -523,42 +526,65 @@ function saveOrderEdit(){
  }catch(e){get('orderEditError').textContent=e.message||'無法儲存訂單'}
 }
 
-// Product roles: exact words and common regional aliases; no network or model guess.
-const ROLE_RULES=[
- ['真企鹅',/真企[鵝鹅]/g],['企鹅',/企[鵝鹅]/g],
- ['炸虾',/炸[蝦虾]/g],['炸碎粒',/炸碎粒/g],['猪排',/[豬猪](?:排|扒)/g],
- ['灰尘',/灰[塵尘]|[塵尘]/g],['小草',/小草|[雜杂]草/g],
- ['灰猫',/灰[貓猫]/g],['猫咪',/[貓猫]咪/g],['白熊',/白熊/g],
- ['珍珠',/珍珠/g],['粉圆',/粉[圓圆]/g],
- ['水龙',/水[龍龙]/g],['恐龙',/恐[龍龙]/g],['真蜥蜴',/真蜥蜴/g],['蜥蜴',/蜥蜴/g],
- ['水獭',/水[獺獭瀨濑]/g],['小山',/小山|山$/g],
- ['啡兔',/啡兔/g],['粉兔',/粉兔/g]
-];
+// User-defined role vocabulary and simplified/traditional alias migration.
+const ROLES=['白熊','绿鹅','炸猪排','猫','水龙','炸虾','灰尘','幽灵','小山','蓝鹅','炸鱼','天妇罗','包袱','小草','圆子','其他'];
+const ROLE_VERSION=2;
+const TRAD_MAP=Object.fromEntries([...('龍貓蝦塵鵝圓豬綠藍黃靈魚婦羅雜萬聖節誕園樂會溫湯綫線國際運費賣貨買取購單價實體組類標籤選擇稱別記錄庫存狀態帶無髒污瑕疵餘額郵裝運輸確認開關啟戀愛獺瀨濑臺灣頭飾餅慶週還幣優惠費戲電親愛獨獸風門鈴書針釦紅粉夢甜進豐網區寫寶貝個號禮盒滿傳統達達')].map((c,i)=>[c,Array.from('龙猫虾尘鹅圆猪绿蓝黄灵鱼妇罗杂万圣节诞园乐会温汤线线国际运费卖货买取购单价实体组类标签选择称别记录库存状态带无脏污瑕疵余额邮装运输确认开关启恋爱獭濑濑台湾头饰饼庆周还币优惠费戏电亲爱独兽风门铃书针扣红粉梦甜进丰网区写宝贝个号礼盒满传统达达')[i]||c]));
+// Explicit common regional aliases. Unknown names remain unclassified.
+const ROLE_ALIASES={
+ '白熊':['白熊'],
+ '绿鹅':['绿鹅','企鹅','普通企鹅'],
+ '炸猪排':['炸猪排','猪排','猪扒','炸猪扒'],
+ '猫':['猫','猫咪','黄猫','灰猫','白猫','虎斑猫'],
+ '水龙':['水龙','恐龙','蜥蜴'],
+ '炸虾':['炸虾'],
+ '灰尘':['灰尘','尘'],
+ '幽灵':['幽灵'],
+ '小山':['小山','山'],
+ '蓝鹅':['蓝鹅','真企鹅'],
+ '炸鱼':['炸鱼'],
+ '天妇罗':['天妇罗'],
+ '包袱':['包袱'],
+ '小草':['小草','杂草'],
+ '圆子':['圆子','珍珠','粉圆','黄圆','黑圆','蓝圆'],
+ '其他':['其他']
+};
+const roleAliasMap=new Map(Object.entries(ROLE_ALIASES).flatMap(([r,as])=>as.map(a=>[a,r])));
+function basicSearch(s){return String(s??'').normalize('NFKC').toLowerCase().replace(/[\u3400-\u9fff]/g,c=>TRAD_MAP[c]||c)}
+function canonicalRole(s){return roleAliasMap.get(basicSearch(s).trim())||''}
+const roleWords=[...roleAliasMap.keys()].filter(a=>a!=='其他'&&a!=='山').sort((a,b)=>b.length-a.length);
+const roleRegex=new RegExp(roleWords.join('|'),'g');
 function inferCharacter(name){
- name=String(name||'').normalize('NFKC');
- let matches=[];
- for(let [role,re] of ROLE_RULES){
-  re.lastIndex=0;let m;
-  while((m=re.exec(name))!==null)matches.push({role,start:m.index,end:m.index+m[0].length});
- }
- // Prefer a specific word over its substring, e.g. 真企鵝 over 企鵝.
- matches=matches.filter(m=>!matches.some(n=>n!==m&&n.start<=m.start&&n.end>=m.end&&n.end-n.start>m.end-m.start));
- // 水獺 is frequently the theme in names such as 水獺珍珠 or 水瀨企鵝. Match the named doll.
- if(matches.some(m=>m.role!=='水獭'&&m.start>Math.min(...matches.filter(n=>n.role==='水獭').map(n=>n.start))))matches=matches.filter(m=>m.role!=='水獭');
- let roles=[...new Set(matches.map(m=>m.role))];
- return roles.length===1?roles[0]:'';
+ let s=basicSearch(name).replace(/真蜥蜴/g,'');let m,roles=new Set();
+ roleRegex.lastIndex=0;
+ while((m=roleRegex.exec(s))!==null)roles.add(roleAliasMap.get(m[0]));
+ if(s.endsWith('山'))roles.add('小山');
+ return roles.size===1?[...roles][0]:'';
 }
+function aliasSearch(s){return basicSearch(s).replace(roleRegex,m=>roleAliasMap.get(m)||m)}
+function searchMatches(fields,q){
+ let tokens=basicSearch(q).trim().split(/[\s,，]+/).filter(Boolean);
+ if(!tokens.length)return true;
+ let hay=fields.map(basicSearch).join(' '),other=fields.map(aliasSearch).join(' ');
+ return tokens.every(t=>hay.includes(t)||other.includes(aliasSearch(t)));
+}
+function productSearchFields(p){return p?[p.name,p.character,p.legacyCharacter,p.series,p.category,...(Array.isArray(p.nameAliases)?p.nameAliases:[])]:[]}
+function roleOptions(){return '<option value="">未分類／待確認</option>'+ROLES.map(r=>'<option value="'+esc(r)+'">'+esc(r)+'</option>').join('')}
 function scanRoles(data){
  let changed=false;
  for(let p of data.products){
-  if(p.characterManual||p.characterAutoScanned)continue;
-  if((p.category||'角落生物')==='角落生物'&&!String(p.character||'').trim()){
-   let role=inferCharacter(p.name);if(role){p.character=role;p.characterAuto=true}
-  }
-  p.characterAutoScanned=true;changed=true;
+  if(p.roleRuleVersion===ROLE_VERSION)continue;
+  let old=String(p.character||'').trim(),canonical=canonicalRole(old);
+  if(old&&!canonical){p.legacyCharacter=p.legacyCharacter||old}
+  if(p.characterManual){p.character=canonical}
+  else if(p.characterAuto){p.character=(p.category||'角落生物')==='角落生物'?inferCharacter(p.name):'';if(!p.character&&canonical)p.character=canonical}
+  else if(old){p.character=canonical}
+  else{p.character=(p.category||'角落生物')==='角落生物'?inferCharacter(p.name):'';p.characterAuto=!!p.character}
+  p.characterAutoScanned=true;p.roleRuleVersion=ROLE_VERSION;changed=true;
  }
  return changed;
 }
+
 let editingProductId=null,productRoleManual=false;
 function editProduct(pid=null){
  let p=pid?db.products.find(p=>p.id===pid):null;if(pid&&!p)return;
@@ -566,7 +592,7 @@ function editProduct(pid=null){
  productRoleManual=!!(p?.characterManual||(p?.character&&!p?.characterAuto));
  get('productEditTitle').textContent=p?'編輯商品':'新增商品';
  get('productEditName').value=p?.name||'';
- get('productEditCharacter').value=p?.character||'';
+ get('productEditCharacter').value=p?.character||'';get('productOldRole').textContent=p?.legacyCharacter?'舊角色標籤（已保留）：'+p.legacyCharacter:'';
  get('productEditSeries').value=p?.series||'';
  get('productEditCategory').value=p?.category==='其他'?'其他':'角落生物';
  get('productEditError').textContent='';
@@ -582,15 +608,59 @@ function saveProductEdit(){
  try{
   let name=get('productEditName').value.trim(),category=get('productEditCategory').value;
   let character=get('productEditCharacter').value.trim(),series=get('productEditSeries').value.trim();
-  if(!name)throw Error('請輸入商品名稱');
+  if(!name)throw Error('請輸入商品名稱');if(character&&!ROLES.includes(character))throw Error('請選擇標準角色。');
   if(db.products.some(p=>p.id!==editingProductId&&p.name.trim()===name&&(p.category||'角落生物')===category))throw Error('已有同名、同分類商品。為避免混淆庫存，請使用不同名稱或編輯原商品。');
   let next=JSON.parse(JSON.stringify(db)),p=next.products.find(p=>p.id===editingProductId);
   if(!p){p={id:id(),created:dateNow()};next.products.push(p)}
-  Object.assign(p,{name,category,character,series,characterManual:productRoleManual,characterAuto:!productRoleManual&&!!character,characterAutoScanned:true});
-  localStorage.setItem(KEY,JSON.stringify(next));db=next;cancelProductEdit();renderAll();get('txProduct').value=p.id;
+  if(p.name&&p.name!==name)p.nameAliases=[...new Set([...(Array.isArray(p.nameAliases)?p.nameAliases:[]),p.name])];Object.assign(p,{name,category,character,series,characterManual:productRoleManual,characterAuto:!productRoleManual&&!!character,characterAutoScanned:true,roleRuleVersion:ROLE_VERSION});
+  localStorage.setItem(KEY,JSON.stringify(next));db=next;cancelProductEdit();renderAll();selectTxProduct(p.id);
  }catch(e){get('productEditError').textContent=e.message||'無法儲存商品'}
 }
 function setRoleGroup(g){get('productRoleFilter').value=g;renderProducts()}
+
+let txPickerPage=0,txPickerOpen=true,txPickerIds=[],txNewRoleManual=false;
+const TX_PICK_PAGE=24;
+function renderTxProductPicker(){
+ let selected=db.products.find(p=>p.id===get('txProduct').value);
+ if(!selected)get('txProduct').value='';
+ get('txPicked').innerHTML=selected?'<div><b>'+esc(selected.name)+'</b><div class="muted">'+esc([selected.category,selected.character,selected.series].filter(Boolean).join(' · '))+' · 現貨 '+productStats(selected.id,'CNY').qty+' 件</div></div>':'<span class="muted">尚未選擇商品</span>';
+ get('txPickerPanel').classList.toggle('hidden',!txPickerOpen);
+ get('txPickerToggle').textContent=txPickerOpen?'收起搜尋':(selected?'更換商品':'搜尋商品');
+ if(!txPickerOpen)return;
+ let q=get('txProductSearch').value,role=get('txProductRole').value;
+ let list=db.products.filter(p=>(!role||p.character===role)&&searchMatches(productSearchFields(p),q)).sort((a,b)=>a.name.localeCompare(b.name,'zh-CN'));
+ let pages=Math.max(1,Math.ceil(list.length/TX_PICK_PAGE));txPickerPage=Math.min(Math.max(0,txPickerPage),pages-1);
+ let visible=list.slice(txPickerPage*TX_PICK_PAGE,(txPickerPage+1)*TX_PICK_PAGE);txPickerIds=visible.map(p=>p.id);
+ get('txPickerList').innerHTML=visible.length?visible.map((p,i)=>'<button class="tx-choice '+(selected?.id===p.id?'chosen':'')+'" onclick="chooseTxIndex('+i+')"><span><b>'+esc(p.name)+'</b><span class="muted">'+esc([p.category,p.character,p.series].filter(Boolean).join(' · '))+'</span></span><span class="muted">現貨 '+productStats(p.id,'CNY').qty+' 件</span></button>').join(''):'<div class="empty">沒有符合的商品。請更換關鍵字，或直接新建商品。</div>';
+ get('txPickerPages').innerHTML='<span class="muted">共 '+list.length+' 個商品 · '+(txPickerPage+1)+' / '+pages+'</span><button class="small" '+(txPickerPage===0?'disabled':'')+' onclick="txPickerPage--;renderTxProductPicker()">上一頁</button><button class="small" '+(txPickerPage+1>=pages?'disabled':'')+' onclick="txPickerPage++;renderTxProductPicker()">下一頁</button>';
+}
+function toggleTxPicker(){txPickerOpen=!txPickerOpen;renderTxProductPicker()}
+function selectTxProduct(pid,close=true){
+ if(pid&&!db.products.some(p=>p.id===pid))return;
+ get('txProduct').value=pid||'';if(close)txPickerOpen=false;renderTxProductPicker();
+}
+function chooseTxIndex(i){let pid=txPickerIds[i];if(pid)selectTxProduct(pid)}
+function startTxNew(){
+ get('txNewProductCard').classList.remove('hidden');get('txNewName').value=(get('txProductSearch').value||'').trim();
+ get('txNewSeries').value='';get('txNewCategory').value='角落生物';txNewRoleManual=false;onTxNewName();
+ get('txNewError').textContent='';get('txNewProductCard').scrollIntoView?.({behavior:'smooth',block:'start'})
+}
+function onTxNewName(){if(!txNewRoleManual)get('txNewCharacter').value=get('txNewCategory').value==='角落生物'?inferCharacter(get('txNewName').value):''}
+function cancelTxNew(){get('txNewProductCard').classList.add('hidden');get('txNewError').textContent=''}
+function saveTxNew(){
+ try{
+  let name=get('txNewName').value.trim(),category=get('txNewCategory').value,character=get('txNewCharacter').value,series=get('txNewSeries').value.trim();
+  if(!name)throw Error('請輸入商品名稱。');
+  if(character&&!ROLES.includes(character))throw Error('請選擇標準角色。');
+  let old=db.products.filter(p=>p.name.trim()===name&&(p.category||'角落生物')===category);
+  if(old.length>1)throw Error('存在多個同名商品，請從搜尋結果選擇原商品。');
+  if(old.length===1){if(confirm('已有同名同分類商品，直接使用原商品？')){cancelTxNew();selectTxProduct(old[0].id)}return}
+  let next=JSON.parse(JSON.stringify(db)),p={id:id(),name,category,character,series,characterManual:txNewRoleManual,characterAuto:!txNewRoleManual&&!!character,characterAutoScanned:true,roleRuleVersion:ROLE_VERSION,created:dateNow()};
+  next.products.push(p);
+  localStorage.setItem(KEY,JSON.stringify(next));db=next;cancelTxNew();get('txProduct').value=p.id;txPickerOpen=false;renderAll();
+  get('txHint').textContent='已新建並選擇：'+p.name;
+ }catch(e){get('txNewError').textContent=e.message||'無法新建商品。'}
+}
 
 // 3.3 - freight is its own cash expense; purchase lines remain the source of stock.
 const FREIGHT_WEIGHTS=[1,2,3,5,10];
@@ -687,43 +757,58 @@ function freightOrderName(t){
  let b=(db.importedBatches||[]).find(b=>b&&typeof b==='object'&&b.id===t?.batchId);
  return b?.name||(t?.batchId?'批量採購':freightProduct(t));
 }
+function freightEligibility(t){
+ let avail=availableFreightQty(t,db,freightEditingId),fee=Number(t.fees?.internationalShipping||0);
+ if(t.currency!=='CNY')return {avail,ok:false,reason:'舊外幣進貨，不能直接分攤人民幣運費'};
+ if(avail<=0)return {avail,ok:false,reason:'已全部分攤，請到已記錄包裹查看或編輯'};
+ if(fee>0&&!get('freightAllowPrepaid').checked)return {avail,ok:false,reason:'已記國際郵費 '+money(fee,t.currency)+'；如確有另一筆費用，勾選上方允許追加'};
+ return {avail,ok:true,reason:fee>0?'原國際郵費 '+money(fee,t.currency)+'，此次僅限追加另筆費用':''};
+}
 function freightCandidates(){
- let allow=get('freightAllowPrepaid').checked,q=(get('freightSearch').value||'').trim().toLowerCase(),from=get('freightFrom').value,to=get('freightTo').value;
- let all=db.tx.filter(t=>t.type==='buy'&&t.currency==='CNY'&&(allow||!hasBaseInternational(t))&&availableFreightQty(t,db,freightEditingId)>0&&(!from||t.date>=from)&&(!to||t.date<=to))
- .sort((a,b)=>b.date.localeCompare(a.date)||(b.created||0)-(a.created||0));
- return all.filter(t=>!q||[freightProduct(t),freightOrderName(t),t.note,t.date,t.condition].join(' ').toLowerCase().includes(q));
+ let q=get('freightSearch').value||'',from=get('freightFrom').value,to=get('freightTo').value;
+ return db.tx.filter(t=>t.type==='buy'&&(!from||t.date>=from)&&(!to||t.date<=to)).filter(t=>{
+  let p=db.products.find(p=>p.id===t.pid);
+  return searchMatches([...productSearchFields(p),freightOrderName(t),t.note,t.date,t.condition],q);
+ }).sort((a,b)=>b.date.localeCompare(a.date)||(b.created||0)-(a.created||0));
+}
+function clearFreightSearch(){
+ get('freightSearch').value='';get('freightFrom').value='';get('freightTo').value='';freightPage=0;renderFreightPicker();
 }
 function renderFreightPicker(){
  let list=freightCandidates(),groups=new Map();
  for(let t of list){let k=orderKey(t);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(t)}
- // Paginate by order, so a batch remains selectable as one group.
+ let selectable=list.filter(t=>freightEligibility(t).ok).length;
+ get('freightSearchStatus').textContent='查到 '+list.length+' 筆進貨 · '+selectable+' 筆可選 · '+(list.length-selectable)+' 筆暫不可選';
  let all=[...groups.values()],pages=Math.max(1,Math.ceil(all.length/12));freightPage=Math.min(Math.max(0,freightPage),pages-1);
- let visible=all.slice(freightPage*12,freightPage*12+12);
- freightPickIds=[];freightGroupIds=[];
+ let visible=all.slice(freightPage*12,freightPage*12+12);freightPickIds=[];freightGroupIds=[];
  get('freightPicker').innerHTML=visible.length?visible.map(ts=>{
-  let g=freightGroupIds.push(ts.map(t=>t.id))-1;
-  let t=ts[0],selected=ts.every(t=>freightChoices.has(t.id));
-  return '<div class="freight-group"><div class="row"><div><b>'+esc(freightOrderName(t))+'</b><div class="muted">'+esc(t.date)+' · '+ts.length+' 筆可選進貨</div></div><button class="small" onclick="toggleFreightGroup('+g+')">'+(selected?'取消全選':'全選此組')+'</button></div>'+
+  let eligible=ts.filter(t=>freightEligibility(t).ok),g=freightGroupIds.push(eligible.map(t=>t.id))-1;
+  let t=ts[0],selected=eligible.length>0&&eligible.every(t=>freightChoices.has(t.id));
+  return '<div class="freight-group"><div class="row"><div><b>'+esc(freightOrderName(t))+'</b><div class="muted">'+esc(t.date)+' · '+eligible.length+'/'+ts.length+' 筆可選進貨</div></div><button class="small" '+(!eligible.length?'disabled ':'')+'onclick="toggleFreightGroup('+g+')">'+(selected?'取消全選':'全選可分攤')+'</button></div>'+
    ts.map(t=>{
-    let i=freightPickIds.push(t.id)-1,avail=availableFreightQty(t,db,freightEditingId),oldFee=Number(t.fees?.internationalShipping||0);
-    return '<label class="freight-choice"><input type="checkbox" '+(freightChoices.has(t.id)?'checked ':'')+'onchange="toggleFreightPick('+i+',this.checked)"><div style="min-width:0"><b>'+esc(freightProduct(t))+'</b><div class="muted">'+esc(t.condition||'未分類')+' · 尚可分攤 '+avail+'/'+t.qty+' 件 · '+money(baseAmount(t),t.currency)+(oldFee>0?' · 原國際郵費 '+money(oldFee,t.currency):'')+'</div></div></label>';
+    let i=freightPickIds.push(t.id)-1,info=freightEligibility(t),chosen=freightChoices.has(t.id),assigned=freightIndex(db,freightEditingId).get(t.id);
+    return '<label class="freight-choice"><input type="checkbox" '+(chosen?'checked ':'')+(!info.ok&&!chosen?'disabled ':'')+'onchange="toggleFreightPick('+i+',this.checked)"><div style="min-width:0"><b>'+esc(freightProduct(t))+'</b><div class="muted">'+esc(t.condition||'未分類')+' · '+esc(receiptState(t))+' · 尚可分攤 '+info.avail+'/'+t.qty+' 件 · '+money(baseAmount(t),t.currency)+'</div>'+(assigned?.qty?'<div class="muted">已分攤 '+assigned.qty+' 件 · '+freightMoney(assigned.cents)+'</div>':'')+(info.reason?'<div class="'+(info.ok?'muted':'freight-block-reason')+'">'+esc(info.reason)+'</div>':'')+'</div></label>';
    }).join('')+'</div>';
- }).join(''):'<div class="empty">沒有符合條件的未分攤進貨。可搜尋其他批次、調整日期，或查看已記運費的明細。</div>';
+ }).join(''):(()=>{
+   let q=get('freightSearch').value.trim(),matches=q?db.products.filter(p=>searchMatches(productSearchFields(p),q)):[],noBuy=matches.filter(p=>!db.tx.some(t=>t.pid===p.id&&t.type==='buy'));
+   return '<div class="empty">沒有符合條件的進貨紀錄。請清除日期篩選或換個名稱搜尋。'+(noBuy.length?'<div style="margin-top:8px">下列商品只有倉庫、尚無進貨紀錄：'+noBuy.slice(0,5).map(p=>esc(p.name)).join('、')+'。需先登記進貨才能分攤。</div>':'')+'</div>';
+ })();
  get('freightPagination').innerHTML=all.length?'<span class="muted" style="align-self:center">'+all.length+' 組訂單 · '+(freightPage+1)+' / '+pages+'</span><button class="small" '+(freightPage===0?'disabled':'')+' onclick="freightPage--;renderFreightPicker()">上一頁</button><button class="small" '+(freightPage+1>=pages?'disabled':'')+' onclick="freightPage++;renderFreightPicker()">下一頁</button>':'';
 }
+
 function toggleFreightPick(index,checked){
  let txId=freightPickIds[index],t=freightTx(txId);if(!t)return;
- if(checked){let qty=availableFreightQty(t,db,freightEditingId);if(qty>0&&!freightChoices.has(txId))freightChoices.set(txId,{txId,qty,mode:'weighted',weight:1,fixed:''})}
+ if(checked){let info=freightEligibility(t),qty=info.avail;if(info.ok&&qty>0&&!freightChoices.has(txId))freightChoices.set(txId,{txId,qty,mode:'weighted',weight:1,fixed:''})}
  else freightChoices.delete(txId);
  renderFreightPicker();renderFreightSelected();
 }
 function toggleFreightGroup(index){
  let ids=freightGroupIds[index]||[],all=ids.every(x=>freightChoices.has(x));
- for(let x of ids){if(all)freightChoices.delete(x);else if(!freightChoices.has(x)){let t=freightTx(x);if(t)freightChoices.set(x,{txId:x,qty:availableFreightQty(t,db,freightEditingId),mode:'weighted',weight:1,fixed:''})}}
+ for(let x of ids){if(all)freightChoices.delete(x);else if(!freightChoices.has(x)){let t=freightTx(x);if(t&&freightEligibility(t).ok)freightChoices.set(x,{txId:x,qty:availableFreightQty(t,db,freightEditingId),mode:'weighted',weight:1,fixed:''})}}
  renderFreightPicker();renderFreightSelected();
 }
 function selectAllFreightMatches(){
- let matches=freightCandidates().filter(t=>!freightChoices.has(t.id));
+ let matches=freightCandidates().filter(t=>freightEligibility(t).ok&&!freightChoices.has(t.id));
  if(!matches.length){alert('目前篩選結果已全部選取或沒有可選商品。');return;}
  let qty=matches.reduce((a,t)=>a+availableFreightQty(t,db,freightEditingId),0);
  if(!confirm('選取目前篩選條件下所有尚未選擇的 '+matches.length+' 筆進貨（'+qty+' 件）？請確認它們都在同一箱。'))return;
