@@ -89,21 +89,174 @@ body.view-detail>header,body.view-detail>main,body.view-detail>footer{display:no
 #ledger [role=alert]:not(:empty){margin-bottom:10px;font-size:14px}
 #ledger .danger{background:none;color:#a14338;width:100%}
 @media(max-width:360px){#ledger .grid2{grid-template-columns:1fr}#ledger .card{padding:13px}.stock-card{padding:16px}.stock-nums b{font-size:18px}}
+
+:root{--green:#28604e;--ink:#20372f;--muted:#69766e;--bg:#f6f6f0;--red:#a44634;--line:#e4e7df;--greenbg:#e6f1eb}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans CJK TC",sans-serif;font-variant-numeric:tabular-nums}
+[hidden],body.view-detail>.bottom-nav{display:none!important}
+header,main{max-width:780px}
+header{padding:calc(16px + env(safe-area-inset-top)) 18px 14px}
+.brand{display:flex;align-items:center;gap:8px}
+h1{font-size:22px;margin:0}
+h2,.section-title{font-size:18px;margin:6px 0 14px}
+h3{font-size:16px;margin:0}
+main{padding:0 16px calc(112px + env(safe-area-inset-bottom))}
+button{min-height:44px;font-weight:550}
+button.small,.group-chip{min-height:36px}
+small{font-size:12px;display:block;color:var(--muted);margin:4px 0}
+label{font-size:13px;color:#4e6158;min-width:0}
+input,select,textarea{font-size:16px;border-color:#dce3da;min-height:44px;padding:10px;margin:4px 0 7px;max-width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid #80ab98;outline-offset:1px}
+details summary{padding:10px 0;font-weight:500}
+.link{color:var(--green);padding:0;background:transparent;font-size:13px;min-height:34px}
+.card{border-radius:19px;box-shadow:0 3px 9px #213d3004;padding:16px;overflow-wrap:anywhere}
+.metric{background:#f4f6f1;overflow-wrap:anywhere;padding:10px}
+.metrics{margin-top:10px}
+.metric b{font-size:18px}
+.gain{color:#247053}.loss{color:#a3422f}
+.hero{background:linear-gradient(115deg,#214e40,#306854);border-radius:23px;color:#fff;padding:18px 20px;position:relative;overflow:hidden;box-shadow:0 5px 12px #1f46381a}
+.hero small{color:#d8e7da}
+.hero-head{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:550}
+.month-picker{position:relative;display:flex;gap:8px;padding:7px 11px;font-weight:500;border-radius:11px;margin:0;color:#fff;background:#ffffff18}
+#homeMonth{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+#homeMonth::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+#backup .card:first-of-type{margin-top:8px}
+#home .hero{min-height:222px}
+#ledger .ledger-title small{margin:0}
+#ledger .stock-card small{color:#d1e6d9}
+#ledger .ledger-title>div{min-width:0}
+#saleLines .item{padding-top:14px}
+#saleLines .item button{min-height:40px}
+#salePicker summary{font-size:15px;font-weight:600}
+#agentEdit{scroll-margin-top:15px}
+#priceFields input{margin-top:6px}
+#freight .freight-choice input{width:20px}
+#productList .actions button{flex:1;white-space:nowrap;padding:8px 6px;min-height:40px}
+#productList .role-tag{min-height:30px}
+#ledger .card .sub{margin-top:2px}
+#ledger form .save-bar{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+#homeNumbers{margin:16px 0 18px;max-width:62%;position:relative;z-index:1;overflow-wrap:anywhere}
+.hero-price{font-size:clamp(26px,8vw,38px);font-weight:650;letter-spacing:-.03em;line-height:1.24}
+.hero-art{position:absolute;width:38%;max-width:165px;right:4%;top:50%;transform:translateY(-55%)}
+#homeCash{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px solid #ffffff38;padding-top:10px;overflow-wrap:anywhere}
+#homeCash b{font-size:16px}#homeCash>div:last-child{text-align:right}
+#homeCash>div:nth-child(2){text-align:center}
+#shortcuts,.menu-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:17px 0}
+#shortcuts button,.menu-grid button,.bottom-nav button{background:none;display:grid;place-items:center;align-content:center;gap:6px;padding:3px;font-size:13px}
+#shortcuts span,.menu-grid span{width:47px;height:47px;border-radius:16px;background:#deede3;color:#29624c;display:grid;place-items:center}
+#shortcuts button:nth-child(2) span,.menu-grid button:nth-child(2) span{background:#fae8cc;color:#975c24}
+#shortcuts button:nth-child(3) span,.menu-grid button:nth-child(3) span{background:#e0e9f0;color:#3b6683}
+#shortcuts button:nth-child(4) span,.menu-grid button:nth-child(4) span{background:#efe4e7;color:#88586c}
+#assets strong{font-size:25px}
+.stock-strip{height:7px;background:#ecc17d;border-radius:9px;margin:11px 0;overflow:hidden}
+.stock-strip i{display:block;background:#4a8368;height:100%}
+#assets .grid2 small:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#4a8368;margin-right:6px}
+#assets .grid2 div+div small:before{background:#ecc17d}
+.forecast-line{background:#eff5ed;padding:12px;margin:16px 0 0;border-radius:12px;font-size:14px}
+.forecast-line small{margin:5px 0 0}
+.task,#mineLinks button{width:100%;display:flex;gap:10px;text-align:left;align-items:center;border-radius:0;background:none;padding:14px 0;font-size:14px}
+.task+.task,#mineLinks button+button{border-top:1px solid var(--line)}
+.task span{flex:1}
+.task svg,#mineLinks svg{color:var(--green);vertical-align:middle}
+.task svg:last-child{width:15px;color:#87988f}
+#mineLinks button:after{content:'›';margin-left:auto;color:var(--muted);font-size:21px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);background:white;padding:7px 0 calc(7px + env(safe-area-inset-bottom));border-top:1px solid var(--line);z-index:9}
+.bottom-nav button{color:#68776e;font-size:12px;gap:0}
+.bottom-nav button.selected{color:#215943;font-weight:bold}
+.bottom-nav button span{display:grid;place-items:center;height:30px;width:46px;border-radius:16px}
+.bottom-nav button.selected span{background:#e4f2e7}
+.bottom-nav button[data-tab=plus] span{height:46px;background:#215943;color:white;border-radius:16px}
+.bottom-nav button[data-tab=plus]{font-size:0}
+dialog{border:0;border-radius:23px 23px 0 0;width:min(100%,660px);max-width:100%;margin:auto auto 0;color:var(--ink);padding:20px 14px calc(15px + env(safe-area-inset-bottom))}
+dialog::backdrop{background:#102f2680}
+.menu-grid{grid-template-columns:1fr 1fr;gap:12px}
+.menu-grid button{background:var(--bg);padding:14px}
+#toast{position:fixed;z-index:30;bottom:calc(88px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);max-width:90%;width:max-content;background:#183f33;color:white;border-radius:14px;padding:11px 16px;font-size:14px}
+.segments{display:flex;gap:4px;background:#e9ebe4;padding:4px;border-radius:15px;margin:12px 0}
+.segments button{flex:1;padding:6px 2px;font-size:14px;min-height:38px;background:none}
+.segments .chosen{background:white;color:var(--green);box-shadow:0 1px 4px #0001}
+#saleOptions{max-height:320px;overflow:auto}
+.sell-line{display:grid;grid-template-columns:1.4fr .8fr 1fr;gap:7px}
+.profit-total{padding:12px 0;border-top:1px solid var(--line);margin-top:8px}
+.dock{position:sticky;bottom:calc(69px + env(safe-area-inset-bottom));padding:10px 0;background:var(--bg);display:flex;gap:8px;z-index:4}
+.dock .primary{flex:1}
+#freightNavigation,.dock-parent{display:contents}
+.sticky-search{position:sticky;top:0;background:white;z-index:2;padding:6px 0}
+.valuation{background:#f8f4e9;padding:8px 10px;font-size:13px;border-radius:10px;margin-top:8px}
+#ageFilter,#estimateList{margin:12px 0}
+#ledger .save-bar{z-index:4}
+.freight-choice input,.freight-check input{min-height:20px}
+@media(min-width:780px){.bottom-nav{padding-inline:calc((100% - 780px)/2)}}
+@media(max-width:360px){main{padding-inline:10px}.card{padding:12px}.hero{padding:14px}#homeCash b{font-size:14px}.sell-line{grid-template-columns:1.2fr .8fr 1fr}.sell-line select{padding-inline:3px}.grid2 input[type=date]{font-size:13px;padding:6px 2px}}
+
 </style></head>
 <body>
-<header><h1>小倉庫 📦</h1><p>每一款娃娃一個倉庫，進貨、成色、分組、賣出與成本都幫你記好。</p></header>
+<header><div class="row"><div class="brand"><svg width="30" height="32" viewBox="0 0 32 34" fill="none"><path d="M2 12L16 2l14 10v17H2z" fill="#275545"/><path d="M8 17h16v12H8z" fill="#efb866"/><path d="M16 17v5M6 17h20" stroke="#275545" stroke-width="2"/><circle cx="16" cy="11" r="2.7" fill="#fff9ec"/></svg><h1 id="appName">小倉庫</h1></div><button class="link" onclick="go('backup')">備份中心</button></div></header>
 <main>
-<nav class="tabs">
-<button class="active" data-tab="home">總覽</button><button data-tab="products">商品倉庫</button><button data-tab="trade">新增交易</button><button data-tab="batch">批量入庫</button><button data-tab="orders">採購訂單</button><button data-tab="freight">國際運費</button><button data-tab="stats">財務統計</button><button data-tab="backup">備份設定</button>
-</nav>
+<nav class="segments" id="orderTabs" hidden><button data-tab="orders" onclick="go('orders')">採購訂單</button><button data-tab="sales" onclick="go('sales')">銷售訂單</button></nav>
 <section id="home" class="panel active">
-<div class="notice">統一使用人民幣記帳。付款時記入進貨支出；確認收貨後才增加現貨庫存及成本。國際運費可待整箱費用確定後另行分攤。</div>
-<div class="section-title">目前概況</div><div id="homeMetrics" class="metrics"></div><div class="actions" style="margin:10px 0 15px"><button class="small primary" onclick="document.querySelector('[data-tab=orders]').click()">查看採購訂單與待收貨商品</button><button class="small" onclick="document.querySelector('[data-tab=freight]').click()">分攤國際運費</button></div>
-<div class="card"><div class="row"><b>最近交易</b><span class="muted">最新 8 筆</span></div><div id="recent"></div></div>
-<div class="card"><div class="row"><b>庫存提醒</b><span class="muted">目前有庫存的商品</span></div><div id="stockPeek"></div></div>
+<div class="hero">
+<div class="hero-head"><span>經營總覽</span><label class="month-picker"><span id="monthLabel"></span>⌄<input type="month" id="homeMonth" aria-label="總覽月份" onchange="renderHome()"></label></div>
+<div id="homeNumbers"></div>
+<svg class="hero-art" viewBox="0 0 160 120" aria-hidden="true">
+<ellipse cx="81" cy="104" rx="71" ry="10" fill="#153d33" opacity=".6"/>
+<g stroke="#f2d7a4" stroke-width="1.4" fill="none"><path d="M29 23v12m-6-6h12m98 2v12m-6-6h12M113 8v8m-4-4h8"/></g>
+<path fill="#80a38a" d="M121 95q-6-31 26-47-1 26-26 47M125 97q9-28 35-21-11 15-35 21M28 94Q5 93 3 67q23 10 25 27"/>
+<path fill="#c49055" d="M49 46l40-17 37 16v48l-37 16-40-17z"/>
+<path fill="#f4ce8b" d="M49 46l40 17v46L49 92z"/>
+<path fill="#ffe2af" d="M49 46l40-17 37 16-37 18z"/>
+<path fill="#f5b069" d="M63 40l39 17v13l9-4V53L73 36z"/>
+<path fill="#edaf61" d="M15 74l27-12 28 12v28l-27 12-28-11z"/>
+<path fill="#ffda9d" d="M15 74l28 12v28l-28-11z"/>
+<path fill="#ffebc9" d="M15 74l27-12 28 12-27 12z"/>
+<path fill="#bd7144" d="M25 70l29 11v10l6-3v-9L32 67z"/>
+<g transform="translate(73 10)"><path d="M0 12l23-10 23 10v24L23 47 0 36z" fill="#92b59b"/><path d="M0 12l23 11v24L0 36z" fill="#d5e6cc"/><path d="M0 12L23 2l23 10-23 11z" fill="#eff3d5"/><path d="M8 8l24 11v8l6-3v-8L14 6z" fill="#e9bd77"/></g>
+<path d="M22 94l12 5m-12 0 7 3m46-11 7 3" stroke="#ad7640" stroke-width="2"/>
+</svg>
+<div id="homeCash"></div></div>
+<div id="shortcuts"></div>
+<div id="assets" class="card"></div>
+<div class="card"><h3>待處理</h3><div id="tasks"></div></div>
+<div class="card"><h3>最近訂單</h3><div id="recent"></div></div>
 </section>
+
+<section id="sell" class="panel">
+<div class="row"><h2 id="saleHeading">新增銷售</h2><button class="small" onclick="saleDraft=null;go('sales')">取消</button></div>
+<div class="card">
+<label>銷售日期<input id="saleDate" type="date" onchange="drawSaleLines()"></label>
+<div class="grid2"><label>銷售渠道<input id="sale-channel" placeholder="例：閒魚" list="channels"></label><label>買家暱稱<input id="sale-buyer" placeholder="選填"></label></div>
+<datalist id="channels"><option>閒魚</option><option>小紅書</option><option>社群</option><option>面交</option></datalist>
+<label>訂單備註<input id="sale-note" placeholder="選填"></label>
+</div>
+<div class="card"><b>銷售商品</b><div id="saleLines"></div>
+<details id="salePicker" ontoggle="if(this.open&&saleDraft)saleChoices()"><summary>＋ 添加商品</summary><input id="sellQuery" placeholder="搜尋商品、角色或系列" oninput="saleChoices()"><div id="saleOptions"></div></details></div>
+<div class="card"><b>整單銷售支出</b><div id="saleFees" class="grid2"></div></div>
+<div class="card" id="saleReview" aria-live="polite"></div>
+<div class="dock"><button id="saveSale" class="primary" onclick="saveSale()">儲存銷售訂單</button></div>
+</section>
+<section id="sales" class="panel">
+<div class="row"><b>銷售記錄</b><button class="primary small" onclick="resumeSale()">＋ 新增銷售</button></div>
+<div class="card">
+<input type="search" id="salesQuery" oninput="renderSales()" placeholder="商品、渠道、買家、金額或備註">
+<details><summary>日期與盈虧篩選</summary>
+<div class="grid2"><label>開始日期<input type="date" id="salesFrom" onchange="renderSales()"></label><label>結束日期<input type="date" id="salesTo" onchange="renderSales()"></label></div>
+<div class="row"><select id="salesResult" onchange="renderSales()"><option value="">全部</option><option value="gain">盈利或持平</option><option value="loss">虧損</option></select><button class="small" onclick="resetSaleFilters()">重設</button></div></details>
+<p id="salesTotal"></p></div><div id="salesList"></div></section>
+<section id="agents" class="panel">
+<div id="agentEdit" class="card" hidden><b>更新代購資料</b>
+<div class="grid2"><label>地區<input id="agentRegion" maxlength="40"></label><label>名字<input id="agentName" maxlength="60"></label></div>
+<small>填入現有地區和名字可合併兩筆代購。</small>
+<div class="actions"><button class="primary" onclick="saveAgent()">儲存</button><button onclick="get('agentEdit').hidden=true">取消</button></div></div>
+<div id="agentList"></div></section>
+<section id="valuation" class="panel">
+<div class="grid2"><select id="estimateFilter" onchange="forecast()"><option value="all">全部現貨</option><option value="loss">預計虧損</option><option value="missing">未定價</option><option value="pending">待收貨</option></select><input id="estimateSearch" placeholder="搜尋款式" type="search" oninput="forecast()"></div><div id="estimateList"></div></section>
+<section id="age" class="panel">
+<p class="muted">按同成色最早收貨先售出推估，缺收貨日以舊入庫日期估算。金額仍按移動平均成本。</p>
+<select id="ageFilter" onchange="renderAge()"><option value="0">所有現貨</option><option value="31">超過 30 天</option><option value="61">超過 60 天</option><option value="91">超過 90 天</option><option value="181">超過半年</option></select><div id="ageData"></div></section>
+<section id="mine" class="panel"><h2>我的小倉庫</h2><div class="card" id="mineLinks"></div>
+<p class="muted">小倉庫 4.0 · 資料保存在此裝置，請定期匯出備份。</p></section>
+
 <section id="products" class="panel">
-<div class="row"><div class="section-title">商品倉庫</div><button class="primary small" onclick="openProduct()">＋ 新增商品</button></div>
+<div class="row"><button class="link" onclick="jumpPrice('all')">庫存預計收益 ›</button><button class="primary small" onclick="openProduct()">＋ 新增商品</button></div>
 <select id="productCategoryFilter" onchange="renderProducts()" style="margin-bottom:8px"><option value="全部">全部分類</option><option value="角落生物">角落生物</option><option value="其他">其他</option></select><div id="seriesGroups" class="series-groups"></div><select id="productRoleFilter" onchange="renderProducts()" style="margin-bottom:8px"><option value="">全部角色</option></select><input id="productSearch" placeholder="搜尋娃娃名稱、角色或系列…" oninput="renderProducts()">
 <div class="card hidden" id="productEditCard" style="margin-top:10px">
 <div class="row"><b id="productEditTitle">編輯商品</b><button class="small" onclick="cancelProductEdit()">關閉</button></div>
@@ -111,14 +264,14 @@ body.view-detail>header,body.view-detail>main,body.view-detail>footer{display:no
 <label for="productEditCharacter">角色標籤（選填）</label><div class="row"><select id="productEditCharacter" onchange="onRoleManual()"><option value="">未分類／待確認</option><option>白熊</option><option>绿鹅</option><option>炸猪排</option><option>猫</option><option>水龙</option><option>炸虾</option><option>灰尘</option><option>幽灵</option><option>小山</option><option>蓝鹅</option><option>炸鱼</option><option>天妇罗</option><option>包袱</option><option>小草</option><option>圆子</option><option>其他</option></select><button class="small" style="white-space:nowrap" onclick="suggestRole()">自動識別</button></div>
 <label for="productEditSeries">系列分組（選填）</label><input id="productEditSeries" placeholder="例如：睡衣">
 <label for="productEditCategory">商品分類</label><select id="productEditCategory" onchange="onProductName()"><option>角落生物</option><option>其他</option></select>
-<div id="productOldRole" class="muted"></div><p class="muted">改名不會建立新倉庫；原本的庫存、成本及交易紀錄會保留。</p>
+<div id="priceFields"></div><div id="productOldRole" class="muted"></div><p class="muted">改名不會建立新倉庫；原本的庫存、成本及交易紀錄會保留。</p>
 <div id="productEditError" class="red" role="alert"></div><div class="actions"><button class="primary" onclick="saveProductEdit()">儲存商品</button><button onclick="cancelProductEdit()">取消</button></div>
 </div><div id="productList" class="card" style="margin-top:10px"></div>
 </section>
 <section id="trade" class="panel">
-<div class="row"><div class="section-title">新增一筆交易</div><button class="small" onclick="document.querySelector('[data-tab=batch]').click()">批量入庫</button></div>
+<div class="row"><button class="link" onclick="resumeSale()">改記銷售 ›</button><button class="small" onclick="go('batch')">批量入庫</button></div>
 <div class="card">
-<div class="grid2"><div><label>交易類型</label><select id="txType" onchange="toggleExtra()"><option value="buy">進貨</option><option value="sell">賣出</option></select></div><div><label id="txDateLabel">付款日期</label><input type="date" id="txDate"></div></div>
+<div><input id="txType" type="hidden" value="buy"><div><label id="txDateLabel">付款日期</label><input type="date" id="txDate"></div></div>
 <div id="txPurchaseFields"><div id="txAgent"></div><label for="txStatus">物流／收貨狀態</label><select id="txStatus" onchange="toggleReceipt('tx')"><option value="">請選擇目前狀態</option><option>未出貨</option><option>賣家已出貨</option><option>運輸中</option><option>已收貨</option></select><div id="txReceivedWrap" class="hidden"><label for="txReceivedDate">實際收貨日期</label><input type="date" id="txReceivedDate"></div><p class="muted">未收貨的商品只記付款，不會增加可出售現貨。</p></div><label>選擇商品倉庫</label><input type="hidden" id="txProduct"><div class="row"><div id="txPicked"><span class="muted">尚未選擇商品</span></div><button class="small" id="txPickerToggle" onclick="toggleTxPicker()">搜尋商品</button><button class="small primary" onclick="startTxNew()">＋ 新建</button></div>
 <div id="txPickerPanel" style="margin:12px 0"><input id="txProductSearch" placeholder="搜尋名稱、角色、系列（簡繁皆可）" oninput="txPickerPage=0;renderTxProductPicker()"><select id="txProductRole" onchange="txPickerPage=0;renderTxProductPicker()" style="margin-top:8px"><option value="">全部角色</option><option>白熊</option><option>绿鹅</option><option>炸猪排</option><option>猫</option><option>水龙</option><option>炸虾</option><option>灰尘</option><option>幽灵</option><option>小山</option><option>蓝鹅</option><option>炸鱼</option><option>天妇罗</option><option>包袱</option><option>小草</option><option>圆子</option><option>其他</option></select><div id="txPickerList" style="margin-top:8px"></div><div id="txPickerPages" class="actions" style="align-items:center"></div></div>
 <div class="hidden" id="txNewProductCard"><div class="row"><b>新建商品倉庫</b><button class="small" onclick="cancelTxNew()">取消</button></div><label for="txNewName">商品名稱</label><input id="txNewName" oninput="onTxNewName()" placeholder="例如：睡衣水龙"><label for="txNewCategory">分類</label><select id="txNewCategory" onchange="onTxNewName()"><option>角落生物</option><option>其他</option></select><label for="txNewCharacter">角色標籤</label><select id="txNewCharacter" onchange="txNewRoleManual=true"><option value="">未分類／待確認</option><option>白熊</option><option>绿鹅</option><option>炸猪排</option><option>猫</option><option>水龙</option><option>炸虾</option><option>灰尘</option><option>幽灵</option><option>小山</option><option>蓝鹅</option><option>炸鱼</option><option>天妇罗</option><option>包袱</option><option>小草</option><option>圆子</option><option>其他</option></select><label for="txNewSeries">系列分組（選填）</label><input id="txNewSeries" placeholder="例如：睡衣"><div id="txNewError" class="red" role="alert"></div><div class="actions"><button class="primary" onclick="saveTxNew()">建立並選擇商品</button></div><p class="muted">已填的交易日期、數量及費用不會清空。</p></div>
@@ -155,66 +308,89 @@ body.view-detail>header,body.view-detail>main,body.view-detail>footer{display:no
 </section>
 
 <section id="orders" class="panel">
-<div class="section-title">採購訂單</div><div id="orderMetrics" class="metrics" style="margin-bottom:12px"></div>
+<div id="orderMetrics" class="metrics" style="margin-bottom:12px"></div>
 <div id="orderEditCard" class="card hidden">
 <div class="row"><b id="orderEditName"></b><button class="small" onclick="cancelOrderEdit()">關閉</button></div>
 <div id="orderEditAgent"></div><label for="orderEditDate">實際付款日期</label><input type="date" id="orderEditDate"><label for="orderEditStatus">物流／收貨狀態</label><select id="orderEditStatus" onchange="toggleReceipt('orderEdit')"><option value="">請選擇目前狀態</option><option>未出貨</option><option>賣家已出貨</option><option>運輸中</option><option>已收貨</option></select><div id="orderEditReceivedWrap" class="hidden"><label for="orderEditReceivedDate">實際收貨日期</label><input type="date" id="orderEditReceivedDate"></div><p id="orderEditUnknown" class="muted"></p>
 <div class="red" id="orderEditError" role="alert"></div><div class="actions"><button class="primary" onclick="saveOrderEdit()">儲存訂單</button><button onclick="cancelOrderEdit()">取消</button></div></div>
 <div class="card"><div class="grid2"><select id="orderFilter" onchange="cancelOrderEdit();renderOrders()"><option value="pending">全部待收貨</option><option value="all">全部訂單</option><option>未出貨</option><option>賣家已出貨</option><option>運輸中</option><option>已收貨</option></select><input id="orderSearch" oninput="renderOrders()" placeholder="搜尋訂單／商品／代購"></div>
-<div class="muted" style="margin-top:10px">可搜尋代購名字或地區。訂單修改會套用到整批，逐件修改請到商品倉庫的交易明細。</div><div id="orderList"></div></div>
+<div class="muted" style="margin-top:10px">可搜尋代購名字或地區。訂單修改會套用到整批，逐件修改請到商品倉庫的交易明細。</div><div id="agentScope"></div><div id="orderList"></div></div>
 </section>
+
 <section id="freight" class="panel">
-<div class="section-title">國際運費／包裹分攤</div>
-<div class="card">
-<div class="row"><b id="freightEditorTitle">新增國際包裹</b><button class="small hidden" id="freightCancelEdit" onclick="resetFreight()">取消編輯</button></div>
-<label for="freightName">包裹名稱或快遞單號（選填）</label><input id="freightName" placeholder="例如：12/25 香港第一箱">
+<div class="row"><h2>國際運費</h2><button class="small" onclick="if(confirm('清除目前草稿？'))resetFreight()">重設</button></div>
+<div class="row"><b id="freightEditorTitle">新增國際包裹</b><small id="draftStatus"></small></div>
+<div class="segments" id="steps"><button id="step0" onclick="stepFreight(0)">1 選商品</button><button id="step1" onclick="stepFreight(1)">2 分攤</button><button id="step2" onclick="stepFreight(2)">3 確認</button></div>
+<div id="freightStage0" class="card">
 <div class="grid2">
-<div><label for="freightDate">運費付款日期</label><input type="date" id="freightDate" onchange="renderFreightPreview()"></div>
-<div><label for="freightTotal">整箱國際運費（人民幣）</label><input type="number" id="freightTotal" min="0.01" step="0.01" inputmode="decimal" placeholder="120" oninput="renderFreightPreview()"></div></div>
-<p class="muted">先記錄商品採購，再選擇這一箱包含的進貨明細。這筆費用會在付款日列入支出，並回補商品成本，不需要重新入庫。</p>
-<div class="section-title" style="margin-top:16px">選擇箱內商品</div>
-<input id="freightSearch" placeholder="搜尋商品、採購批次、付款日期或備註" oninput="freightPage=0;renderFreightPicker()">
-<div class="grid2"><div><label for="freightFrom">採購日期起</label><input type="date" id="freightFrom" onchange="freightPage=0;renderFreightPicker()"></div><div><label for="freightTo">採購日期迄</label><input type="date" id="freightTo" onchange="freightPage=0;renderFreightPicker()"></div></div>
-<label class="freight-check"><input type="checkbox" id="freightAllowPrepaid" onchange="freightPage=0;renderFreightPicker();renderFreightPreview()"> 允許追加另一筆國際運費（已有運費的商品也會顯示，預設不可選）</label>
-<div class="actions"><button class="small" onclick="selectAllFreightMatches()">全選目前篩選結果</button><button class="small primary" id="freightJump" onclick="get('freightSelectedCard').scrollIntoView?.({behavior:'smooth',block:'start'})">查看已選商品</button></div><div class="row" style="margin-top:10px"><span id="freightSearchStatus" class="muted"></span><button class="small" onclick="clearFreightSearch()">清除搜尋／日期</button></div><div id="freightPicker"></div>
-<div id="freightPagination" class="actions"></div>
+<select id="boxRegion" aria-label="地區" onchange="freightFilters();freightPage=0;renderFreightPicker()"></select>
+<select id="boxAgent" aria-label="代購" onchange="freightPage=0;renderFreightPicker()"></select>
 </div>
-<div class="card" id="freightSelectedCard" style="scroll-margin-top:66px">
-<div class="row"><b>已選商品／分攤方式</b><button class="small" onclick="clearFreightChoices()">清除選擇</button></div>
-<p class="muted">固定金額為每件運費；固定部分優先扣除，剩餘金額依「件數 × 體積倍數」分攤。</p>
-<div id="freightSelected"></div>
-<div id="freightPreview"></div>
-<div id="freightError" class="red" role="alert" style="white-space:pre-wrap;margin-top:10px"></div>
-<div class="actions"><button class="primary" id="freightSave" onclick="saveFreightBox()">確認並分攤運費</button></div>
+<input type="search" id="freightSearch" placeholder="搜尋商品、訂單或備註" oninput="freightPage=0;renderFreightPicker()">
+<details><summary>付款日期篩選</summary>
+<div class="grid2"><label>起始<input type="date" id="freightFrom" onchange="freightPage=0;renderFreightPicker()"></label><label>結束<input type="date" id="freightTo" onchange="freightPage=0;renderFreightPicker()"></label></div></details>
+<div class="row"><button class="small" onclick="selectAllFreightMatches()">全選篩選結果</button><button class="small" onclick="clearFreightSearch()">清除篩選</button></div>
+<small id="freightSearchStatus"></small><div id="freightPicker"></div><div id="freightPagination" class="actions"></div></div>
+<div id="freightStage1" class="card" hidden>
+<div class="row"><b>已選商品</b><button class="small" onclick="if(confirm('移除全部已選商品？'))clearFreightChoices()">清除選擇</button></div>
+<div class="sticky-search"><input id="chosenQuery" type="search" placeholder="搜尋已選商品、角色、代購或訂單" oninput="renderFreightSelected()"><small id="chosenCount"></small></div>
+<div id="freightSelected"></div></div>
+<div id="freightStage2" class="card" hidden>
+<label>包裹名稱或單號<input id="freightName" oninput="storeFreight()"></label>
+<label>運費付款日期<input type="date" id="freightDate" onchange="renderFreightPreview()"></label>
+<label>整箱國際運費（¥）<input id="freightTotal" type="number" min="0" step=".01" inputmode="decimal" oninput="renderFreightPreview()" placeholder="請填實付金額"></label>
+<div id="freightPreview"></div><div id="freightError" class="red" role="alert"></div>
+<div class="dock"><button onclick="stepFreight(1)">上一步</button><button class="primary" id="freightSave" onclick="saveFreightBox()">確認分攤運費</button></div>
 </div>
-<div class="card"><b>已記錄國際包裹</b><div id="freightHistory"></div></div>
+<div id="freightNavigation"><div class="dock"><button class="primary" id="nextStage" onclick="stepFreight(freightStep+1)"></button></div></div>
+<details class="card"><summary>已記錄國際包裹</summary><div id="freightHistory"></div></details>
 </section>
 
 <section id="stats" class="panel">
-<div class="section-title">財務統計</div>
+
 <div class="card"><div><label>統計範圍</label><select id="statRange" onchange="renderStats()"><option value="week">本週</option><option value="month" selected>本月</option><option value="all">全部期間</option></select></div><div id="statsBody"></div></div>
+<div class="card"><b>銷售排行</b><select id="rankBy" onchange="rankings()"><option value="top">商品利潤</option><option value="count">商品銷量</option><option value="loss">虧損商品</option><option value="role">角色</option><option value="series">系列</option><option value="channel">銷售渠道</option><option value="region">採購地區（推估）</option></select><div id="rankRows"></div></div>
 <div class="card"><b>每月收支與毛利</b><div id="monthlyTable"></div></div>
 </section>
 <section id="backup" class="panel">
-<div class="section-title">資料與備份</div>
+<div class="card" id="backupStatus"></div>
 <div class="card"><b>安卓桌面使用</b><p class="muted">將本套件放到支援 HTTPS 的靜態網站後，用 Chrome 開啟網址，點右上角「⋮」→「新增至主畫面」或「安裝應用程式」，即可從桌面圖示直接開啟。資料仍保存在此裝置的瀏覽器中。</p></div><div class="card"><b>資料儲存方式</b><p class="muted">目前資料保存在這台裝置、這個瀏覽器的本機儲存空間。清除瀏覽器資料或換裝置前，請先匯出備份。</p>
 <div class="actions"><button class="primary" onclick="exportData()">匯出備份 JSON</button><button onclick="document.getElementById('importFile').click()">匯入備份</button><input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)"></div>
 <label>資料筆數</label><div id="dataCounts" class="muted"></div></div>
 <div class="card"><b>核算規則</b><p class="muted">統一使用人民幣記帳。進貨支出按實際付款日計入；只有已收貨商品按實際收貨日增加庫存及移動平均成本，賣出時結轉銷售成本。舊版已入庫商品保留原有庫存，收貨日期不擅自填寫。國際包裹運費按實付日期計一次支出，並回補所選進貨成本；曾售出的商品也會重新核算毛利。</p></div>
 </section>
-</main><section id="ledger" aria-label="交易明細" hidden></section><footer>小倉庫 3.5 · 請定期匯出備份，保護你的交易紀錄</footer>
+</main><section id="ledger" aria-label="交易明細" hidden></section><footer hidden>小倉庫 4.0</footer>
+<nav class="bottom-nav" id="bottomNav" aria-label="主選單"></nav>
+<dialog id="createMenu"><div class="row"><b>新增記錄</b><button class="small" onclick="get('createMenu').close()">關閉</button></div><div class="menu-grid" id="createLinks"></div></dialog>
+<div role="status" id="toast" hidden></div>
 <script>
-const KEY='littleWarehouse_v2';let db=load();
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||{products:[],tx:[]}}catch(e){return{products:[],tx:[]}}}
-function persist(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+const KEY='littleWarehouse_v2';let readFailure=false,db=load();
+function load(){
+ try{
+  const text=localStorage.getItem(KEY);
+  if(text===null)return {products:[],tx:[]};
+  const data=JSON.parse(text);
+  if(!Array.isArray(data?.products)||!Array.isArray(data?.tx))throw Error();
+  return data;
+ }catch(e){readFailure=true;return {products:[],tx:[]}}
+}
+function persist(){commitData(db);renderAll()}
 function id(){return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function money(n,c){return (c==='CNY'?'¥':'NT$')+Number(n||0).toLocaleString('zh-TW',{minimumFractionDigits:0,maximumFractionDigits:2})}
 function dateNow(){let d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 document.getElementById('txDate').value=dateNow();
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));if(b.dataset.tab==='stats')renderStats()});
-
+// Current db is replaced on commit. Index by product once per render, also for date-filtered sale pickers.
+let indexedDb=null,txIndex=new Map();
+function indexStock(){
+ indexedDb=db;txIndex=new Map();
+ for(const t of db.tx){
+  if(!txIndex.has(t.pid))txIndex.set(t.pid,[]);
+  txIndex.get(t.pid).push(t);
+ }
+}
+function productRows(data,pid){return data===indexedDb?(txIndex.get(pid)||[]):data.tx.filter(t=>t.pid===pid)}
 function productStats(pid,c){
- let a=accountInventory(db,pid,c), buys=db.tx.filter(t=>t.pid===pid&&t.currency===c&&t.type==='buy'),waiting=buys.filter(t=>receiptState(t)!=='已收貨');
+ let a=accountInventory(db,pid,c), buys=productRows(db,pid).filter(t=>t.currency===c&&t.type==='buy'),waiting=buys.filter(t=>receiptState(t)!=='已收貨');
  return {...a,spent:buys.reduce((s,t)=>s+paidAmount(t),0),pendingQty:waiting.reduce((s,t)=>s+t.qty,0),pendingCost:waiting.reduce((s,t)=>s+paidAmount(t),0)}
 }
 function renderProducts(){
@@ -232,12 +408,12 @@ function renderProducts(){
  el.innerHTML=list.map(p=>{
   let a=productStats(p.id,'CNY'), by=conditionStats(p.id);
   let cond=Object.entries(by).filter(([k,v])=>v>0).map(([k,v])=>'<span class="condition-chip">'+esc(k)+' '+v+'件</span>').join('');
-  return `<div class="item"><div class="row"><div><h3>${esc(p.name)}</h3><div class="muted"><span class="pill">${esc(p.category||'角落生物')}</span> ${p.character?`<button class="role-tag" onclick="setRoleGroup(${esc(JSON.stringify(p.character))})">${esc(p.character)}</button>`:''}</div>${p.series?`<div style="margin-top:5px"><button class="group-chip" onclick="setSeriesGroup(${esc(JSON.stringify(p.series))})"># ${esc(p.series)}</button></div>`:''}</div><span class="pill">已收貨 ${a.bought} 件</span></div>${a.pendingQty?`<div class="muted" style="margin-top:7px">待收貨 <b>${a.pendingQty} 件</b> · ${money(a.pendingCost,'CNY')}</div>`:''}<div class="condition-line">${cond||'<span class="muted">尚無成色庫存紀錄</span>'}</div><div class="grid2" style="margin-top:8px"><div class="metric"><span class="muted">目前庫存</span><b>${a.qty}</b></div><div class="metric"><span class="muted">目前平均成本</span><b>${money(a.avg,'CNY')}</b></div></div><div class="actions"><button class="small" onclick="quickTx('${p.id}','buy')">＋ 進貨</button><button class="small" onclick="quickTx('${p.id}','sell')">− 賣出</button><button class="small" onclick="editProduct('${p.id}')">編輯</button><button class="small history-link" onclick="showHistory(${esc(JSON.stringify(p.id))})">交易明細</button></div></div>`
+  return `<div class="item"><div class="row"><div><h3>${esc(p.name)}</h3><div class="muted"><span class="pill">${esc(p.category||'角落生物')}</span> ${p.character?`<button class="role-tag" onclick="setRoleGroup(${esc(JSON.stringify(p.character))})">${esc(p.character)}</button>`:''}</div>${p.series?`<div style="margin-top:5px"><button class="group-chip" onclick="setSeriesGroup(${esc(JSON.stringify(p.series))})"># ${esc(p.series)}</button></div>`:''}</div><span class="pill">已收貨 ${a.bought} 件</span></div>${a.pendingQty?`<div class="muted" style="margin-top:7px">待收貨 <b>${a.pendingQty} 件</b> · ${money(a.pendingCost,'CNY')}</div>`:''}<div class="condition-line">${cond||'<span class="muted">尚無成色庫存紀錄</span>'}</div><div class="grid2" style="margin-top:8px"><div class="metric"><span class="muted">目前庫存</span><b>${a.qty}</b></div><div class="metric"><span class="muted">目前平均成本</span><b>${money(a.avg,'CNY')}</b></div></div>${priceBadge(p,a)}<div class="actions"><button class="small" onclick="quickTx(${esc(JSON.stringify(p.id))},'buy')">＋ 進貨</button><button class="small" onclick="quickTx(${esc(JSON.stringify(p.id))},'sell')">− 賣出</button><button class="small" onclick="editProduct(${esc(JSON.stringify(p.id))})">編輯</button><button class="small history-link" onclick="showHistory(${esc(JSON.stringify(p.id))})">交易明細</button></div></div>`
  }).join('');
 }
 function setSeriesGroup(g){let el=document.getElementById('seriesGroupFilter');if(!el){el=document.createElement('input');el.type='hidden';el.id='seriesGroupFilter';document.getElementById('seriesGroups').after(el)}el.value=g;renderProducts()}
 
-function quickTx(pid,type){document.querySelector('[data-tab="trade"]').click();document.getElementById('txType').value=type;selectTxProduct(pid);toggleExtra();document.getElementById('txHint').textContent='目前商品：'+db.products.find(p=>p.id===pid).name}
+function quickTx(pid,type){if(type==='sell'){startSale(null,pid);return}go('trade');document.getElementById('txType').value=type;selectTxProduct(pid);toggleExtra();document.getElementById('txHint').textContent='目前商品：'+db.products.find(p=>p.id===pid).name}
 function toggleExtra(){
  let buy=get('txType').value==='buy';get('extraFields').classList.toggle('hidden',!buy);get('txPurchaseFields').classList.toggle('hidden',!buy);
  get('priceLabel').textContent=buy?'商品進價（每件）':'賣出價格（每件）';get('txDateLabel').textContent=buy?'付款日期':'賣出日期';
@@ -257,10 +433,9 @@ function saveTx(){
  if(type==='buy'){t.receiptStatus=get('txStatus').value;t.receivedDate=validatePurchaseDates(date,t.receiptStatus,get('txReceivedDate').value)}
  else {let available=conditionStats(pid,date,db,currency)[condition]||0;if(qty>available)throw Error('「'+condition+'」賣出當日已收貨庫存不足，目前該日只有 '+Math.max(0,available)+' 件。')}
  let next=JSON.parse(JSON.stringify(db));next.tx.push(t);if(type==="buy")setOrderAgent(next,[t],readAgent("tx"));assertInventorySafe(db,next,[t]);
- localStorage.setItem(KEY,JSON.stringify(next));db=next;resetTx();renderAll();alert(type==='buy'&&t.receiptStatus!=='已收貨'?'付款已記錄，待收貨商品已新增！':'交易已保存！');document.querySelector('[data-tab="home"]').click();
+ commitData(next);resetTx();renderAll();toast(type==='buy'&&t.receiptStatus!=='已收貨'?'付款已記錄，待收貨商品已新增！':'交易已保存！');go('home');
  }catch(e){alert(e.message||'儲存失敗')}
 }
-function renderHome(){let s={buy:0,sell:0,profit:0,stock:0,stockCost:0,pendingQty:0,pendingCost:0};for(let p of db.products){let x=productStats(p.id,'CNY');s.buy+=x.spent;s.sell+=x.revenue;s.profit+=x.profit;s.stock+=x.qty;if(x.qty>0)s.stockCost+=x.cost;s.pendingQty+=x.pendingQty;s.pendingCost+=x.pendingCost}document.getElementById('homeMetrics').innerHTML=`<div class="metric"><span class="muted">累計進貨支出</span><b>${money(s.buy,'CNY')}</b></div><div class="metric"><span class="muted">累計銷售收入</span><b>${money(s.sell,'CNY')}</b></div><div class="metric"><span class="muted">累計已實現毛利</span><b class="${s.profit>=0?'green':'red'}">${money(s.profit,'CNY')}</b></div><div class="metric"><span class="muted">目前現貨庫存</span><b>${s.stock} 件</b></div><div class="metric"><span class="muted">目前現貨總成本</span><b>${money(s.stockCost,'CNY')}</b></div><div class="metric"><span class="muted">待收貨</span><b>${s.pendingQty} 件</b></div><div class="metric"><span class="muted">待收貨已付成本</span><b>${money(s.pendingCost,'CNY')}</b></div><div class="metric"><span class="muted">現貨＋待收貨成本</span><b>${money(s.stockCost+s.pendingCost,'CNY')}</b></div>`;let recent=[...db.tx,...freightBoxes(db).map(b=>({type:'freight',date:b.date,created:b.created,box:b}))].sort((a,b)=>b.date.localeCompare(a.date)||(b.created||0)-(a.created||0)).slice(0,8);document.getElementById('recent').innerHTML=recent.length?recent.map(t=>t.type==='freight'?`<div class="item row"><div><b>${esc(t.box.name)}</b><div class="muted">${t.date} · 國際運費</div></div><b class="red">-${freightMoney(t.box.totalCents)}</b></div>`:`<div class="item row"><div><b>${esc(db.products.find(p=>p.id===t.pid)?.name||'已刪除商品')}</b><div class="muted">${t.date} · ${t.type==='buy'?'付款／'+receiptState(t):'賣出'} ${t.qty} 件</div></div><b class="${t.type==='buy'?'red':'green'}">${t.type==='buy'?'-':'+'}${money(baseAmount(t),t.currency)}</b></div>`).join(''):'<div class="empty">還沒有交易紀錄</div>';let stock=db.products.filter(p=>productStats(p.id,'CNY').qty>0);document.getElementById('stockPeek').innerHTML=stock.length?stock.slice(0,6).map(p=>`<div class="item row"><span>${esc(p.name)}</span><b>${productStats(p.id,'CNY').qty} 件</b></div>`).join(''):'<div class="empty">目前沒有庫存</div>'}
 function periodOK(date,range){
  if(range==='all')return true;
  let now=new Date(),today=dateNow();if(range==='month')return date.slice(0,7)===today.slice(0,7);
@@ -277,11 +452,6 @@ function calcPeriod(c,range){
  for(let pid of ids)for(let row of accountInventory(db,pid,c).sales)if(periodOK(row.t.date,range)){sell+=row.rev;cogs+=row.cogs}
  return{buy,sell,cogs,profit:sell-cogs,international}
 }
-function renderStats(){let range=document.getElementById('statRange').value,c='CNY',s=calcPeriod(c,range);document.getElementById('statsBody').innerHTML=`<div class="metrics" style="margin-top:14px"><div class="metric"><span class="muted">進貨支出</span><b class="red">${money(s.buy,c)}</b></div><div class="metric"><span class="muted">銷售收入</span><b class="green">${money(s.sell,c)}</b></div><div class="metric"><span class="muted">銷售成本</span><b>${money(s.cogs,c)}</b></div><div class="metric"><span class="muted">已實現毛利</span><b class="${s.profit>=0?'green':'red'}">${money(s.profit,c)}</b></div></div><p class="muted">現金淨流入（銷售收入 − 進貨支出）：${money(s.sell-s.buy,c)}。此數字與已實現毛利不同。<br>其中國際運費（已含在進貨支出）：${money(s.international,c)}。</p>`;let months={};for(let t of db.tx.filter(t=>t.currency===c)){let m=t.date.slice(0,7);months[m]??={buy:0,sell:0,profit:0};if(t.type==='buy')months[m].buy+=baseAmount(t)}if(c==='CNY')for(let b of freightBoxes(db)){let m=b.date.slice(0,7);months[m]??={buy:0,sell:0,profit:0};months[m].buy+=b.totalCents/100}let ids=[...new Set(db.tx.filter(t=>t.currency===c).map(t=>t.pid))];for(let pid of ids)for(let row of accountInventory(db,pid,c).sales){let m=row.t.date.slice(0,7);months[m]??={buy:0,sell:0,profit:0};months[m].sell+=row.rev;months[m].profit+=row.rev-row.cogs}let keys=Object.keys(months).sort().reverse().slice(0,12);document.getElementById('monthlyTable').innerHTML=keys.length?`<table><thead><tr><th>月份</th><th>進貨</th><th>收入</th><th>毛利</th></tr></thead><tbody>${keys.map(m=>`<tr><td>${m}</td><td>${money(months[m].buy,c)}</td><td>${money(months[m].sell,c)}</td><td>${money(months[m].profit,c)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">尚無資料</div>'}
-function renderAll(){refreshAgentPickers();if(scanRoles(db)){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){console.warn("無法儲存自動角色標籤",e)}}renderOrders();renderBatchHistory();renderFreight();renderProducts();renderHome();renderStats();renderTxProductPicker();document.getElementById('dataCounts').textContent=`商品倉庫 ${db.products.length} 個 · 交易紀錄 ${db.tx.length} 筆 · 國際包裹 ${freightBoxes(db).length} 個`}
-function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='小倉庫備份_'+dateNow()+'.json';a.click();URL.revokeObjectURL(a.href)}
-function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.products)||!Array.isArray(x.tx))throw 0;if(!confirm('匯入會覆蓋目前這個瀏覽器的資料，確定繼續？'))return;db=x;cancelOrderEdit();clearBatch();setupAgent('tx');get('txProduct').value='';txPickerOpen=true;cancelTxNew();resetFreight();persist();alert('匯入完成！')}catch(err){alert('檔案格式不正確，無法匯入。')}};r.readAsText(f);e.target.value=''}
-// 3.1: batch imports are append-only and all validation occurs before saving.
 const BATCH_CONDITIONS=['全新帶牌','全新無牌','二手良好','有瑕疵','有脏污','其他','未分類'];
 const BATCH_FEE_KEYS=['sellerShipping','proxy','internationalShipping','other'];
 const BATCH_CSV_HEADER=['name','qty','condition','category','series','character','goodsCNY','sellerShipping','proxy','internationalShipping','other'];
@@ -432,8 +602,8 @@ function commitBatch(){
   setOrderAgent(next,next.tx.slice(db.tx.length),readAgent("batch"));
   if(!confirm('確認新增 '+b.sums.qty+' 件，成本 '+batchMoney(b.sums.total)+'？原有交易不會被覆蓋。'))return;
   // Persist once; on storage failure the current db remains unchanged.
-  localStorage.setItem(KEY,JSON.stringify(next));db=next;clearBatch();renderAll();
-  alert((status==='已收貨'?'入庫完成！':'採購訂單登記完成，尚未計入現貨。')+'新增 '+added+' 個商品倉庫、'+b.rows.length+' 筆進貨，合計 '+batchMoney(b.sums.total)+'。');
+  commitData(next,true);clearBatch();renderAll();
+  toast((status==='已收貨'?'入庫完成！':'採購訂單登記完成，尚未計入現貨。')+'新增 '+added+' 個商品倉庫、'+b.rows.length+' 筆進貨，合計 '+batchMoney(b.sums.total)+'。');
  }catch(err){batchEl('batchError').textContent=err.message||'入庫失敗；請檢查手機儲存空間。';}
 }
 function renderBatchHistory(){
@@ -446,7 +616,7 @@ const get=id=>document.getElementById(id);
 function receiptState(t){return ORDER_STATES.includes(t.receiptStatus)?t.receiptStatus:'已收貨'}
 function inventoryDate(t){return t.type==='buy'?(receiptState(t)==='已收貨'?(t.receivedDate||t.receivedEffectiveDate||t.date):null):t.date}
 function inventoryEvents(data,pid,c='CNY'){
- return data.tx.filter(t=>t.pid===pid&&t.currency===c&&inventoryDate(t)).slice().sort((a,b)=>inventoryDate(a).localeCompare(inventoryDate(b))||(Number(a.created)||0)-(Number(b.created)||0));
+ return productRows(data,pid).filter(t=>t.currency===c&&inventoryDate(t)).sort((a,b)=>inventoryDate(a).localeCompare(inventoryDate(b))||(Number(a.created)||0)-(Number(b.created)||0));
 }
 function accountInventory(data,pid,c){
  let qty=0,cost=0,bought=0,sold=0,revenue=0,cogs=0,sales=[];
@@ -536,7 +706,8 @@ function renderOrders(){
  let qty=pending.reduce((a,o)=>a+o.qty-o.receivedQty,0),cost=pending.filter(o=>o.currency==='CNY').reduce((a,o)=>a+o.pendingCost,0);
  get('orderMetrics').innerHTML='<div class="metric"><span class="muted">待收貨訂單</span><b>'+pending.length+' 筆</b></div><div class="metric"><span class="muted">待收貨商品</span><b>'+qty+' 件</b></div><div class="metric"><span class="muted">待收貨已付成本</span><b>'+money(cost,'CNY')+'</b></div>';
  let filter=get('orderFilter').value||'pending',q=get('orderSearch').value.trim().toLowerCase();
- ordersCache=all.filter(o=>(filter==='all'||filter==='pending'&&o.receivedQty<o.qty||filter===o.status)&&(!q||searchMatches([o.name,agentLabel(o.agent),...o.ts.map(t=>db.products.find(p=>p.id===t.pid)?.name||''),...o.ts.map(t=>t.note||'')],q)));
+ get('agentScope').innerHTML=orderAgent?'<button class="small" onclick="orderAgent=null;renderOrders()">'+esc(agentLabel(orderAgent))+' ×</button>':'';
+ ordersCache=all.filter(o=>(!orderAgent||agentKey(orderAgent)===agentKey(o.agent))&&(filter==='all'||filter==='pending'&&o.receivedQty<o.qty||filter===o.status)&&(!q||searchMatches([o.name,agentLabel(o.agent),...o.ts.map(t=>db.products.find(p=>p.id===t.pid)?.name||''),...o.ts.map(t=>t.note||'')],q)));
  get('orderList').innerHTML=ordersCache.length?ordersCache.map((o,i)=>{
   let paid=commonValue(o.ts,t=>t.date)||'多個日期';
   let recv=o.receivedDate||(uniqueValues(o.ts,t=>t.receivedDate||'').length>1?'分批收貨':o.status==='已收貨'?'舊紀錄未填':'—');
@@ -577,7 +748,7 @@ function saveOrderEdit(){
    refreshBatch(next,order.batchId);
   }
   if(!confirm(receivingPending?'確定收下剩餘 '+(order.qty-order.receivedQty)+' 件？代購設定套用整筆訂單。':'確定更新這筆訂單的全部 '+order.qty+' 件商品？'))return;
-  localStorage.setItem(KEY,JSON.stringify(next));db=next;cancelOrderEdit();renderAll();alert('訂單已更新');
+  commitData(next,true);cancelOrderEdit();renderAll();toast('訂單已更新');
  }catch(e){get('orderEditError').textContent=e.message||'無法儲存訂單'}
 }
 
@@ -643,7 +814,7 @@ function scanRoles(data){
 let editingProductId=null,productRoleManual=false;
 function editProduct(pid=null){
  let p=pid?db.products.find(p=>p.id===pid):null;if(pid&&!p)return;
- editingProductId=pid;
+ editingProductId=pid;showPrices(p);
  productRoleManual=!!(p?.characterManual||(p?.character&&!p?.characterAuto));
  get('productEditTitle').textContent=p?'編輯商品':'新增商品';
  get('productEditName').value=p?.name||'';
@@ -668,7 +839,7 @@ function saveProductEdit(){
   let next=JSON.parse(JSON.stringify(db)),p=next.products.find(p=>p.id===editingProductId);
   if(!p){p={id:id(),created:dateNow()};next.products.push(p)}
   if(p.name&&p.name!==name)p.nameAliases=[...new Set([...(Array.isArray(p.nameAliases)?p.nameAliases:[]),p.name])];Object.assign(p,{name,category,character,series,characterManual:productRoleManual,characterAuto:!productRoleManual&&!!character,characterAutoScanned:true,roleRuleVersion:ROLE_VERSION});
-  localStorage.setItem(KEY,JSON.stringify(next));db=next;cancelProductEdit();renderAll();selectTxProduct(p.id);
+  savePrices(p);commitData(next);cancelProductEdit();renderAll();selectTxProduct(p.id);
  }catch(e){get('productEditError').textContent=e.message||'無法儲存商品'}
 }
 function setRoleGroup(g){get('productRoleFilter').value=g;renderProducts()}
@@ -712,7 +883,7 @@ function saveTxNew(){
   if(old.length===1){if(confirm('已有同名同分類商品，直接使用原商品？')){cancelTxNew();selectTxProduct(old[0].id)}return}
   let next=JSON.parse(JSON.stringify(db)),p={id:id(),name,category,character,series,characterManual:txNewRoleManual,characterAuto:!txNewRoleManual&&!!character,characterAutoScanned:true,roleRuleVersion:ROLE_VERSION,created:dateNow()};
   next.products.push(p);
-  localStorage.setItem(KEY,JSON.stringify(next));db=next;cancelTxNew();get('txProduct').value=p.id;txPickerOpen=false;renderAll();
+  commitData(next);cancelTxNew();get('txProduct').value=p.id;txPickerOpen=false;renderAll();
   get('txHint').textContent='已新建並選擇：'+p.name;
  }catch(e){get('txNewError').textContent=e.message||'無法新建商品。'}
 }
@@ -791,7 +962,7 @@ function validateFreightDraft(data,draft,editId=null){
  for(let r of draft.rows||[]){
   let t=lookup.get(r.txId);if(!t)throw Error('找不到選中的人民幣進貨明細。');
   let name=data.products.find(p=>p.id===t.pid)?.name||'商品';
-  if(!draft.allowPrepaid&&hasBaseInternational(t))throw Error('「'+name+'」原本已記國際運費。若這是另一筆費用，請確認並勾選允許追加。');
+  if(hasBaseInternational(t)&&Number(r.qty)>oldAllocation(data,editId,t.id))throw Error('「'+name+'」已記國際運費。');
   if(!Number.isSafeInteger(Number(r.qty))||Number(r.qty)<1||Number(r.qty)>availableFreightQty(t,data,editId))throw Error('「'+name+'」分攤數量超過尚未分配包裹的件數。');
  }
  return allocateFreight(draft.totalCents,draft.rows);
@@ -800,7 +971,7 @@ function makeFreightDB(data,draft,editId=null){
  let calc=validateFreightDraft(data,draft,editId),next=JSON.parse(JSON.stringify(data));
  next.freightBoxes=freightBoxes(next);
  let original=editId?next.freightBoxes.find(b=>b.id===editId):null;
- let record={id:original?.id||id(),name:String(draft.name||'').trim().slice(0,120)||'國際包裹 '+draft.date,date:draft.date,currency:'CNY',totalCents:calc.totalCents,allocations:calc.allocations,allowPrepaid:!!draft.allowPrepaid,created:original?.created||Date.now()};
+ let record={...original,id:original?.id||id(),name:String(draft.name||'').trim().slice(0,120)||'國際包裹 '+draft.date,date:draft.date,currency:'CNY',totalCents:calc.totalCents,allocations:calc.allocations,created:original?.created||Date.now()};
  if(original)next.freightBoxes=next.freightBoxes.map(b=>b.id===editId?record:b);
  else next.freightBoxes.push(record);
  return {next,record,calc};
@@ -812,21 +983,8 @@ function freightOrderName(t){
  let b=(db.importedBatches||[]).find(b=>b&&typeof b==='object'&&b.id===t?.batchId);
  return b?.name||(t?.batchId?'批量採購':freightProduct(t));
 }
-function freightEligibility(t){
- let avail=availableFreightQty(t,db,freightEditingId),fee=Number(t.fees?.internationalShipping||0);
- if(t.currency!=='CNY')return {avail,ok:false,reason:'舊外幣進貨，不能直接分攤人民幣運費'};
- if(avail<=0)return {avail,ok:false,reason:'已全部分攤，請到已記錄包裹查看或編輯'};
- if(fee>0&&!get('freightAllowPrepaid').checked)return {avail,ok:false,reason:'已記國際郵費 '+money(fee,t.currency)+'；如確有另一筆費用，勾選上方允許追加'};
- return {avail,ok:true,reason:fee>0?'原國際郵費 '+money(fee,t.currency)+'，此次僅限追加另筆費用':''};
-}
-function freightCandidates(){
- let q=get('freightSearch').value||'',from=get('freightFrom').value,to=get('freightTo').value;
- return db.tx.filter(t=>t.type==='buy'&&(!from||t.date>=from)&&(!to||t.date<=to)).filter(t=>{
-  let p=db.products.find(p=>p.id===t.pid);
-  return searchMatches([...productSearchFields(p),freightOrderName(t),agentLabel(t.purchaseAgent),t.note,t.date,t.condition],q);
- }).sort((a,b)=>b.date.localeCompare(a.date)||(b.created||0)-(a.created||0));
-}
 function clearFreightSearch(){
+ freightFilters(true);
  get('freightSearch').value='';get('freightFrom').value='';get('freightTo').value='';freightPage=0;renderFreightPicker();
 }
 function renderFreightPicker(){
@@ -864,7 +1022,7 @@ function toggleFreightGroup(index){
 }
 function selectAllFreightMatches(){
  let matches=freightCandidates().filter(t=>freightEligibility(t).ok&&!freightChoices.has(t.id));
- if(!matches.length){alert('目前篩選結果已全部選取或沒有可選商品。');return;}
+ if(!matches.length){toast('目前篩選結果已全部選取或沒有可選商品。');return;}
  let qty=matches.reduce((a,t)=>a+availableFreightQty(t,db,freightEditingId),0);
  if(!confirm('選取目前篩選條件下所有尚未選擇的 '+matches.length+' 筆進貨（'+qty+' 件）？請確認它們都在同一箱。'))return;
  for(let t of matches)freightChoices.set(t.id,{txId:t.id,qty:availableFreightQty(t,db,freightEditingId),mode:'weighted',weight:1,fixed:''});
@@ -878,27 +1036,28 @@ function setFreightSelected(i,field,value){
  else{r[field]=value;renderFreightPreview()}
 }
 function renderFreightSelected(){
- freightSelectedIds=[...freightChoices.keys()];
+ freightSelectedIds=[...freightChoices.keys()].filter(k=>matchesFreight(freightTx(k),get('chosenQuery').value));
+ get('chosenCount').textContent='找到 '+freightSelectedIds.length+' 筆 · 整箱共 '+freightChoices.size+' 筆';
  get('freightSelected').innerHTML=freightSelectedIds.length?freightSelectedIds.map((txId,i)=>{
   let r=freightChoices.get(txId),t=freightTx(txId),avail=t?availableFreightQty(t,db,freightEditingId):0;
-  return '<div class="item"><div class="row"><div><b>'+esc(freightProduct(t))+'</b><div class="muted">'+esc(t?.date||'')+' · '+esc(freightOrderName(t))+' · 可選 '+avail+' 件</div></div><button class="small danger" onclick="removeFreightSelected('+i+')">移除</button></div>'+
+  return '<div class="item"><div class="row"><div><b>'+esc(freightProduct(t))+'</b><div class="muted">'+esc(t?.date||'')+' · '+esc(lineCondition(t))+' · '+esc(agentLabel(t?.purchaseAgent))+' · '+esc(freightOrderName(t))+' · 可選 '+avail+' 件</div></div><button class="small danger" onclick="removeFreightSelected('+i+')">移除</button></div>'+
    '<div class="grid2"><div><label>這箱件數</label><input type="number" min="1" max="'+avail+'" step="1" inputmode="numeric" value="'+esc(r.qty)+'" oninput="setFreightSelected('+i+',\'qty\',this.value)"></div><div><label>分攤方式</label><select onchange="setFreightSelected('+i+',\'method\',this.value)">'+FREIGHT_WEIGHTS.map(w=>'<option value="'+w+'" '+(r.mode==='weighted'&&r.weight===w?'selected':'')+'>'+(w===1?'標準 1 倍':w+' 倍')+'</option>').join('')+'<option value="fixed" '+(r.mode==='fixed'?'selected':'')+'>固定每件運費</option></select></div></div>'+
    (r.mode==='fixed'?'<label>每件固定運費（¥）</label><input type="number" min="0" step="0.01" inputmode="decimal" value="'+esc(r.fixed??'')+'" oninput="setFreightSelected('+i+',\'fixed\',this.value)">':'')+'</div>';
- }).join(''):'<div class="empty">從上方選擇這箱裡的商品</div>';
+ }).join(''):'<div class="empty">沒有符合的已選商品</div>';
  renderFreightPreview();
 }
 function readFreightDraft(){
- return {name:get('freightName').value,date:get('freightDate').value,totalCents:freightInputCents(get('freightTotal').value,'整箱國際運費'),allowPrepaid:!!get('freightAllowPrepaid').checked,
+ return {name:get('freightName').value,date:get('freightDate').value,totalCents:freightInputCents(get('freightTotal').value,'整箱國際運費'),
  rows:[...freightChoices.values()].map(r=>r.mode==='fixed'?{txId:r.txId,qty:Number(r.qty),mode:'fixed',fixedCents:freightInputCents(r.fixed,'固定每件運費',true)}:{txId:r.txId,qty:Number(r.qty),mode:'weighted',weight:r.weight})};
 }
 function renderFreightPreview(){
- get('freightJump').textContent='查看已選 '+freightChoices.size+' 筆';
+ storeFreight();
  get('freightError').textContent='';get('freightPreview').innerHTML='';get('freightSave').disabled=true;
- if(!freightChoices.size||!String(get('freightTotal').value).trim())return;
+ if(!freightChoices.size){get('freightError').textContent='請先選擇商品';return}if(!String(get('freightTotal').value).trim())return;
  try{
   let draft=readFreightDraft(),calc=validateFreightDraft(db,draft,freightEditingId);
   get('freightPreview').innerHTML='<div class="metrics" style="margin:12px 0"><div class="metric"><span class="muted">選擇商品</span><b>'+calc.totalQty+' 件</b></div><div class="metric"><span class="muted">固定部分</span><b>'+freightMoney(calc.fixed)+'</b></div><div class="metric"><span class="muted">按倍數分攤</span><b>'+freightMoney(calc.remaining)+'</b></div><div class="metric"><span class="muted">合計</span><b>'+freightMoney(calc.totalCents)+'</b></div></div>'+
-  '<div style="overflow-x:auto"><table><thead><tr><th>商品／件數</th><th>每件約</th><th>本列運費</th></tr></thead><tbody>'+calc.allocations.map(a=>'<tr><td>'+esc(freightProduct(freightTx(a.txId)))+'<div class="muted">'+a.qty+' 件 · '+(a.mode==='fixed'?'固定':a.weight+' 倍')+'</div></td><td>'+money(a.cents/100/a.qty,'CNY')+'</td><td>'+freightMoney(a.cents)+'</td></tr>').join('')+'</tbody></table></div><p class="muted">以分為最小單位調整尾差，所有明細合計等於整箱運費。</p>';
+  '<div style="overflow-x:auto"><table><thead><tr><th>商品／件數</th><th>每件約</th><th>本列運費</th></tr></thead><tbody>'+calc.allocations.map(a=>'<tr><td>'+esc(freightProduct(freightTx(a.txId)))+'<div class="muted">'+a.qty+' 件 · '+(a.mode==='fixed'?'固定':a.weight+' 倍')+'</div></td><td>'+money(a.cents/100/a.qty,'CNY')+'</td><td>'+freightMoney(a.cents)+'</td></tr>').join('')+'</tbody></table></div><p class="muted">'+(calc.units?'每倍約 '+yuan(calc.remaining/100/calc.units)+' · ':'')+'已核對整箱總額。</p>';
   get('freightSave').disabled=false;
  }catch(e){get('freightError').textContent=e.message||'請核對分攤資訊。'}
 }
@@ -906,26 +1065,26 @@ function renderFreightHistory(){
  let list=freightBoxes(db).slice().sort((a,b)=>b.date.localeCompare(a.date)||(b.created||0)-(a.created||0));freightHistoryIds=list.map(b=>b.id);
  get('freightHistory').innerHTML=list.length?list.map((b,i)=>'<div class="item"><div class="row"><div><h3>'+esc(b.name)+'</h3><div class="muted">運費付款 '+esc(b.date)+' · '+b.allocations.reduce((a,r)=>a+r.qty,0)+' 件</div></div><b>'+freightMoney(b.totalCents)+'</b></div><details style="margin-top:9px"><summary>查看分攤明細</summary>'+b.allocations.map(r=>'<div class="item row"><div>'+esc(freightProduct(freightTx(r.txId)))+'<div class="muted">'+esc(freightTx(r.txId)?.date||'')+' · '+esc(freightOrderName(freightTx(r.txId)))+' · '+r.qty+' 件 · '+(r.mode==='fixed'?'固定 '+freightMoney(r.fixedCents)+'/件':r.weight+' 倍')+'</div></div><b>'+freightMoney(r.cents)+'</b></div>').join('')+'</details><div class="actions"><button class="small" onclick="editFreightBox('+i+')">編輯分攤</button><button class="small danger" onclick="deleteFreightBox('+i+')">刪除此筆運費</button></div></div>').join(''):'<div class="empty">尚未記錄國際包裹</div>';
 }
-function renderFreight(){renderFreightHistory();renderFreightPicker();renderFreightSelected()}
+function renderFreight(){freightFilters();renderFreightHistory();renderFreightPicker();renderFreightSelected()}
 function resetFreight(){
  freightEditingId=null;freightChoices=new Map();freightPage=0;
- get('freightEditorTitle').textContent='新增國際包裹';get('freightCancelEdit').classList.add('hidden');
- get('freightName').value='';get('freightDate').value=dateNow();get('freightTotal').value='';get('freightSearch').value='';get('freightFrom').value='';get('freightTo').value='';get('freightAllowPrepaid').checked=false;
+ get('freightEditorTitle').textContent='新增國際包裹';get('chosenQuery').value='';freightFilters(true);
+ get('freightName').value='';get('freightDate').value=dateNow();get('freightTotal').value='';get('freightSearch').value='';get('freightFrom').value='';get('freightTo').value='';stepFreight(0,false);
  renderFreight();
 }
 function editFreightBox(i){
  let b=freightBoxes(db).find(b=>b.id===freightHistoryIds[i]);if(!b)return;
- if(freightChoices.size&&!confirm('目前有未儲存的分攤草稿，確定切換？'))return;
+ if(localStorage.getItem(DRAFT_KEY)&&!confirm('切換包裹會覆蓋目前草稿，確定繼續？'))return;
  freightEditingId=b.id;freightChoices=new Map(b.allocations.map(a=>[a.txId,{txId:a.txId,qty:a.qty,mode:a.mode,weight:a.weight||1,fixed:a.mode==='fixed'?(a.fixedCents/100).toFixed(2):''}]));
- get('freightEditorTitle').textContent='編輯國際包裹';get('freightCancelEdit').classList.remove('hidden');
- get('freightName').value=b.name;get('freightDate').value=b.date;get('freightTotal').value=(b.totalCents/100).toFixed(2);get('freightSearch').value='';get('freightFrom').value='';get('freightTo').value='';get('freightAllowPrepaid').checked=!!b.allowPrepaid;freightPage=0;
+ get('freightEditorTitle').textContent='編輯國際包裹';get('chosenQuery').value='';
+ get('freightName').value=b.name;get('freightDate').value=b.date;get('freightTotal').value=(b.totalCents/100).toFixed(2);get('freightSearch').value='';get('freightFrom').value='';get('freightTo').value='';stepFreight(1);freightPage=0;
  renderFreight();get('freightEditorTitle').scrollIntoView?.({behavior:'smooth',block:'center'});
 }
 function saveFreightBox(){
  try{
   let {next,record,calc}=makeFreightDB(db,readFreightDraft(),freightEditingId);
-  if(!confirm('確定將 '+freightMoney(calc.totalCents)+' 國際運費分攤到 '+calc.totalQty+' 件商品？'+(record.allowPrepaid?'\n請確認原已記國際運費的商品，這次是另一筆費用。':'')+'\n系統會更新成本及毛利，不會新增庫存。'))return;
-  localStorage.setItem(KEY,JSON.stringify(next));db=next;resetFreight();renderAll();alert('已儲存包裹運費：'+freightMoney(calc.totalCents));
+  if(!confirm('確定將 '+freightMoney(calc.totalCents)+' 國際運費分攤到 '+calc.totalQty+' 件商品？'+'\n系統會更新成本及毛利，不會新增庫存。'))return;
+  commitData(next,true);resetFreight();renderAll();toast('已儲存包裹運費：'+freightMoney(calc.totalCents));
  }catch(e){get('freightError').textContent=e.message||'無法儲存包裹。'}
 }
 function deleteFreightBox(i){
@@ -933,7 +1092,7 @@ function deleteFreightBox(i){
  if(!confirm('確定刪除「'+b.name+'」的 '+freightMoney(b.totalCents)+' 運費？商品進貨與銷售紀錄不會刪除，但成本、毛利和支出會重新計算。'))return;
  try{
   let next=JSON.parse(JSON.stringify(db));next.freightBoxes=freightBoxes(next).filter(b=>b.id!==key);
-  localStorage.setItem(KEY,JSON.stringify(next));db=next;if(freightEditingId===key)resetFreight();renderAll();alert('已刪除該筆運費分攤。');
+  commitData(next,true);if(freightEditingId===key)resetFreight();renderAll();toast('已刪除該筆運費分攤。');
  }catch(e){alert('無法儲存變更。')}
 }
 
@@ -1009,7 +1168,7 @@ function detailGroups(data,pid){
  const groups=new Map();
  for(const t of data.tx){
   if(t.pid!==pid)continue;
-  const key=JSON.stringify([t.type,t.currency,orderKey(t)]);
+  const key=JSON.stringify([t.type,t.currency,t.saleId?'sale:'+t.saleId:orderKey(t)]);
   if(!groups.has(key))groups.set(key,{key,rows:[],date:t.date});
   const g=groups.get(key);
   g.rows.push(t);
@@ -1153,6 +1312,11 @@ function changeDetail(data,pid,key,index,patch,remove=false){
   next.tx=next.tx.filter(t=>!dropped.has(t));
  }
  if(!remove)applyDetailFields(rows,patch);
+ if(first.saleId){
+  const related=next.tx.filter(t=>t.saleId===first.saleId);
+  if(!related.length)next.saleOrders=next.saleOrders.filter(o=>o.id!==first.saleId);
+  else if(!remove&&patch.date&&related.some(t=>t.date!==patch.date))throw Error('同一張銷售訂單共用銷售日，請到訂單頁編輯整單日期。');
+ }
  assertInventorySafe(data,next,[first]);
  if(first.batchId)refreshBatch(next,first.batchId);
  return next;
@@ -1224,6 +1388,7 @@ function renderLedger(){
 }
 function detailCard(g,i){
  const {rows,key}=g,t=rows[0],c=t.currency,buy=t.type==='buy',qty=rowCount(rows);
+ const linked=!buy&&t.saleId?overview.sales.find(o=>o.key===saleKey(t)):null;
  const goods=sumRows(rows,r=>r.qty*r.price),fee=sumRows(rows,r=>Number(r.extra||0)),freight=sumRows(rows,r=>extraFreight(r));
  const cogs=buy?0:sumRows(rows,r=>detailView.sales.get(r.id)?.cogs||0);
  const status=commonValue(rows,receiptState),condition=commonValue(rows,lineCondition);
@@ -1249,6 +1414,7 @@ function detailCard(g,i){
  (status==='已收貨'?fact('收貨日期',received===null?'多個日期':received||'舊紀錄未填'):''):
  fact('銷售成本',money(cogs,c))+fact('已實現毛利',money(goods-cogs,c),goods>=cogs?'gain':'loss')}
  </div>
+ ${linked?'<div class="ledger-note">整單支出 '+yuan(linked.fee)+' · 整單利潤 '+yuan(linked.profit)+'<small>整單含 '+rowCount(linked.rows)+' 件，日期與支出請在銷售訂單修改。</small></div>':''}
  ${breakdown?'<details><summary>費用明細</summary><div class="ledger-facts">'+breakdown+'</div></details>':''}
  ${notes.length===1&&notes[0]?'<div class="ledger-note">'+esc(notes[0])+'</div>':''}
  <div class="ledger-actions">
@@ -1328,6 +1494,7 @@ function openDetailEditor(i,index,forward=false){
   input.value=value==null?'':typeof value==='number'?value.toFixed(2):value;
   detailEdit.initial[k]=input.value;
  }
+ if(t.saleId&&db.tx.some(r=>r.saleId===t.saleId&&!rows.includes(r))){form.elements.date.disabled=true;form.elements.date.parentElement.append('多件共用日期，請在銷售訂單修改')}
  if(buy){
   const status=form.elements.status;
   status.onchange=()=>{get('lineReceipt').hidden=status.value!=='已收貨'};
@@ -1348,11 +1515,11 @@ function saveDetail(remove){
   if(!remove&&!Object.keys(patch).length){history.back();return}
   if(edit.stored!==localStorage.getItem(KEY))throw Error('資料已在其他頁面更改，請重新載入後再編輯。');
   if(edit.source.some(t=>freightChoices.has(t.id)))throw Error('此筆交易已在運費草稿中，請先儲存或移除草稿中的明細。');
-  if(!remove&&patch.internationalShipping>0&&edit.hasBoxes&&
-    !confirm('已有包裹分攤，確認輸入的是另外一筆國際郵費？'))return;
+  if(!remove&&patch.internationalShipping>0&&edit.hasBoxes)throw Error('已有包裹分攤，請到國際運費調整。');
+  if(saleDraft?.key&&saleDraft.key===saleKey(edit.source[0]))throw Error('此單正在銷售頁編輯，請先儲存或取消。');
   const next=changeDetail(db,detailView.pid,edit.key,edit.index,patch,remove);
   if(remove&&!confirm('確定刪除這次'+(edit.source[0].type==='buy'?'採購':'銷售')+'的 '+edit.qty+' 件？庫存和毛利將重新計算。此操作無法復原。'))return;
-  localStorage.setItem(KEY,JSON.stringify(next));db=next;
+  commitData(next,true);
   detailEdit=null;detailView.lastEdit=null;detailView.editDb=null;
   if(edit.source[0].type==='buy'&&orderKey(edit.source[0])===editingOrderKey)cancelOrderEdit();
   renderAll();history.back();
@@ -1362,7 +1529,643 @@ function saveDetail(remove){
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 // 舊版若已有新台幣紀錄，不會擅自換算；先提醒使用者匯出舊版備份並自行確認轉換。
 if(db.tx.some(t=>t.currency==='TWD')){setTimeout(()=>alert('偵測到舊版的新台幣交易紀錄。新版統一以人民幣記帳，為避免匯率造成錯帳，舊台幣紀錄仍保留原始資料但不納入新版人民幣統計。請先匯出舊版備份，再決定是否手動換算後重新匯入。'),500)}
+
+// V4 sales. Keep stock events in tx. One order owns all sales expenses.
+const expenseLabels={shipping:'寄出運費',platform:'平台手續費',packing:'包裝費',other:'其他支出'};
+const yuan=n=>money(n,'CNY');
+const pct=(v,total)=>total>0?(v/total*100).toFixed(1)+'%':'—';
+const productName=pid=>db.products.find(p=>p.id===pid)?.name||'未命名商品';
+const saleKey=t=>t.saleId?'order:'+t.saleId:'old:'+JSON.stringify([t.detailGroup||t.id,t.date]);
+const salesExpense=m=>sumRows(Object.keys(expenseLabels),k=>Number(m?.expenses?.[k]||0));
+const saleMeta=(data,t)=>t.saleId?(data.saleOrders||[]).find(o=>o.id===t.saleId):null;
+const inputMoney=(key,label,value='',event='')=>`<label>${esc(label)}<input id="${key}" inputmode="decimal" type="number" step=".01" min="0" value="${esc(value)}" placeholder="0.00" oninput="${event}"></label>`;
+const optionsHTML=items=>items.map(x=>'<option>'+esc(x)+'</option>').join('');
+function saleSummary(data,rows,costs){
+ const t=rows[0],meta=saleMeta(data,t)||{},fee=salesExpense(meta);
+ const rev=sumRows(rows,r=>r.qty*r.price),cogs=sumRows(rows,r=>costs.get(r.id));
+ return {key:saleKey(t),date:t.date,rows,meta,rev,cogs,fee,profit:rev-cogs-fee};
+}
+function allSales(data){
+ const groups=new Map(),costs=new Map();
+ for(const t of data.tx)if(t.type==='sell'&&t.currency==='CNY'){
+  const k=saleKey(t);
+  if(!groups.has(k))groups.set(k,[]);
+  groups.get(k).push(t);
+ }
+ for(const pid of new Set(data.tx.filter(t=>t.type==='sell').map(t=>t.pid)))
+  for(const sale of accountInventory(data,pid,'CNY').sales)costs.set(sale.t.id,sale.cogs);
+ return [...groups.values()].map(rows=>saleSummary(data,rows,costs))
+  .sort((a,b)=>b.date.localeCompare(a.date)||(b.rows[0].created||0)-(a.rows[0].created||0));
+}
+function buildSale(data,draft,remove=false){
+ const {key,date,lines}=draft;
+ const old=data.tx.filter(t=>t.type==='sell'&&t.currency==='CNY'&&saleKey(t)===key);
+ if(key&&!old.length)throw Error('訂單已變動，請重新選擇。');
+ const original=old.length&&saleMeta(data,old[0]),saleId=original?.id||draft.id;
+ const next={...data,tx:data.tx.filter(t=>!old.includes(t)),saleOrders:(data.saleOrders||[]).filter(o=>o.id!==saleId)};
+ if(remove)return {next};
+ if(!validBatchDate(date)||date>dateNow())throw Error('請確認銷售日期。');
+ if(!lines.length)throw Error('請先加入商品。');
+ const expenses={};
+ for(const [k,label] of Object.entries(expenseLabels))expenses[k]=batchCents(draft.expenses[k]||0,label)/100;
+ next.saleOrders.push({...original,id:saleId,expenses,channel:draft.channel.trim(),buyer:draft.buyer.trim(),note:draft.note.trim()});
+ const rows=lines.map((line,i)=>{
+  const prev=old.find(t=>t.id===line.id),qty=Number(line.qty);
+  if(!data.products.some(p=>p.id===line.pid)||!Number.isSafeInteger(qty)||qty<=0||!line.condition)
+   throw Error('請檢查第 '+(i+1)+' 列的商品、成色及件數。');
+  const price=batchCents(line.price,'第 '+(i+1)+' 列售價')/100;
+  return {...prev,id:line.id,pid:line.pid,created:prev?.created??draft.created+i,type:'sell',currency:'CNY',qty,price,condition:line.condition,date,saleId,extra:prev?.extra||0,note:prev?.note||''};
+ });
+ next.tx.push(...rows);
+ assertInventorySafe(data,next,[...old,...rows]);
+ const costs=new Map();
+ for(const pid of new Set(rows.map(r=>r.pid)))for(const s of accountInventory(next,pid,'CNY').sales)costs.set(s.t.id,s.cogs);
+ return {next,summary:saleSummary(next,rows,costs)};
+}
+let saleDraft=null,salesList=[];
+function startSale(order=null,pid=null){
+ if(saleDraft&&saleDraft.lines.length&&!confirm('放棄目前未儲存的銷售內容？'))return;
+ const meta=order?.meta||{};
+ saleDraft={id:meta.id||id(),key:order?.key,created:Date.now(),lines:(order?.rows||[]).map(t=>({...t,condition:lineCondition(t)}))};
+ get('saleHeading').textContent=order?'編輯銷售訂單':'新增銷售';
+ get('saleDate').value=order?.date||dateNow();
+ for(const k of ['channel','buyer','note'])get('sale-'+k).value=meta[k]||'';
+ get('saleFees').innerHTML=Object.entries(expenseLabels).map(([k,label])=>inputMoney('sale-'+k,label,meta.expenses?.[k]??'','previewSale()')).join('');
+ get('sellQuery').value='';get('salePicker').open=!order&&!pid;
+ go('sell');
+ if(pid)addSaleLine(pid);
+}
+function resumeSale(){saleDraft?go('sell'):startSale()}
+function saleChoices(){
+ const q=get('sellQuery').value,date=get('saleDate').value;
+ const choices=[];
+ for(const [i,p] of db.products.entries()){
+  if(!searchMatches(productSearchFields(p),q))continue;
+  const stock=saleBalances(p.id,date);
+  const available=Object.entries(stock).filter(([,n])=>n>0);
+  if(available.length)choices.push(`<button class="tx-choice" onclick="addSaleLine(db.products[${i}].id)"><span>${esc(p.name)}<small>${esc(available.map(([k,n])=>k+' × '+n).join(' · '))}</small></span>＋</button>`);
+ }
+ get('saleOptions').innerHTML=choices.join('')||'<p class="muted">該日沒有符合的現貨，請確認日期與收貨狀態。</p>';
+}
+function saleBalances(pid,date){
+ const balances=conditionStats(pid,date,db,'CNY');
+ for(const t of productRows(db,pid))if(t.type==='sell'&&t.date<=date&&saleKey(t)===saleDraft.key)
+  balances[lineCondition(t)]=(balances[lineCondition(t)]||0)+t.qty;
+ for(const t of saleDraft.lines)if(t.pid===pid)balances[t.condition]=(balances[t.condition]||0)-Number(t.qty||0);
+ return balances;
+}
+function addSaleLine(pid){
+ const available=saleBalances(pid,get('saleDate').value),condition=Object.keys(available).find(k=>available[k]>0);
+ if(!condition){get('salePicker').open=true;toast('這天沒有剩餘現貨，請確認日期');return}
+ saleDraft.lines.push({id:id(),pid,qty:1,condition,price:''});
+ get('salePicker').open=false;get('sellQuery').value='';
+ drawSaleLines();get('saleLines').lastElementChild.scrollIntoView({block:'center'});
+}
+function editSaleValue(i,k,value){
+ saleDraft.lines[i][k]=value;
+ previewSale();if(get('salePicker').open)saleChoices();
+}
+function drawSaleLines(){
+ get('saleLines').innerHTML=saleDraft.lines.map((r,i)=>{
+  const ref=reference(db.products.find(p=>p.id===r.pid),r.condition);
+  return `<div class="item"><div class="row"><div><b>${esc(productName(r.pid))}</b><small id="ref-${i}">${ref==null?'':'參考 '+yuan(ref)}</small></div>
+   <button class="small danger" onclick="saleDraft.lines.splice(${i},1);drawSaleLines()">移除</button></div>
+   <div class="sell-line"><label>成色<select onchange="editSaleValue(${i},'condition',this.value);drawSaleLines()">${optionsHTML([...new Set([r.condition,...BATCH_CONDITIONS])])}</select></label>
+   <label>件數<input type="number" min="1" inputmode="numeric" value="${esc(r.qty)}" oninput="editSaleValue(${i},'qty',this.value)"></label>
+   <label>每件售價<input type="number" step=".01" min="0" inputmode="decimal" value="${esc(r.price)}" oninput="editSaleValue(${i},'price',this.value)"></label></div></div>`;
+ }).join('');
+ if(get("salePicker").open)saleChoices();previewSale();
+}
+function readSale(){
+ const values={...saleDraft,date:get('saleDate').value,expenses:{}};
+ for(const k of ['channel','buyer','note'])values[k]=get('sale-'+k).value;
+ for(const k of Object.keys(expenseLabels))values.expenses[k]=get('sale-'+k).value;
+ return values;
+}
+function salesFacts(s){
+ return `<div class="ledger-facts">${fact('銷售收入',yuan(s.rev))}${fact('商品成本',yuan(s.cogs))}${fact('商品毛利',yuan(s.rev-s.cogs))}${fact('銷售支出',yuan(s.fee))}<div class="profit-total row"><b>銷售利潤</b><strong class="${s.profit<0?'loss':'gain'}">${yuan(s.profit)} · ${pct(s.profit,s.rev)}</strong></div></div>`;
+}
+function previewSale(){
+ try{
+  const {summary}=buildSale(db,readSale());
+  get('saleReview').innerHTML=salesFacts(summary);
+  get('saveSale').disabled=false;
+ }catch(e){get('saleReview').textContent=e.message;get('saveSale').disabled=true}
+}
+function saveSale(){
+ try{
+  const {next,summary}=buildSale(db,readSale());
+  commitData(next,true);saleDraft=null;
+  resetSaleFilters();renderAll();go('sales');toast('已儲存 · 本單利潤 '+yuan(summary.profit));
+ }catch(e){get('saleReview').textContent=e.message}
+}
+function deleteSale(i){
+ const s=salesList[i];
+ if(!confirm('刪除 '+s.date+' 的 '+rowCount(s.rows)+' 件銷售及整單費用？商品將退回庫存。'))return;
+ try{
+  commitData(buildSale(db,{key:s.key},true).next,true);
+  if(saleDraft?.key===s.key)saleDraft=null;
+  renderAll();toast('已刪除銷售訂單');
+ }catch(e){toast(e.message)}
+}
+function resetSaleFilters(){
+ for(const key of ['salesQuery','salesFrom','salesTo','salesResult'])get(key).value='';
+ renderSales();
+}
+function renderSales(){
+ const q=get('salesQuery').value,from=get('salesFrom').value,to=get('salesTo').value,profit=get('salesResult').value;
+ salesList=allSales(db).filter(s=>(!from||s.date>=from)&&(!to||s.date<=to)&&
+  (!profit||(profit==='gain'?s.profit>=0:s.profit<0))&&
+  searchMatches([s.meta.buyer,s.meta.channel,s.meta.note,s.date,s.rev,s.rev.toFixed(2),...s.rows.flatMap(t=>[productName(t.pid),t.note])],q));
+ get('salesTotal').textContent=salesList.length+' 單 · 收入 '+yuan(sumRows(salesList,s=>s.rev))+' · 利潤 '+yuan(sumRows(salesList,s=>s.profit));
+ get('salesList').innerHTML=salesList.map((s,i)=>`<article class="card"><div class="row"><b>${esc(s.date)} · ${rowCount(s.rows)} 件</b><span class="pill">${esc(s.meta.channel||'未填渠道')}</span></div>
+ <p class="muted">${esc([s.meta.buyer,s.meta.note].filter(Boolean).join(' · '))}</p>
+ ${s.rows.map(t=>fact(productName(t.pid)+' · '+lineCondition(t),t.qty+' × '+yuan(t.price))+(t.note?'<small>'+esc(t.note)+'</small>':'')).join('')}
+ <details><summary>支出明細</summary>${Object.entries(expenseLabels).map(([k,v])=>fact(v,yuan(s.meta.expenses?.[k]))).join('')}</details>
+ ${salesFacts(s)}<div class="actions"><button onclick="startSale(salesList[${i}])">編輯整單</button><button class="danger" onclick="deleteSale(${i})">刪除</button></div></article>`).join('')||'<div class="empty">沒有符合的銷售訂單</div>';
+}
+
+// Price estimates only cover priced units. Pending costs never enter current stock.
+const reference=(p,c)=>p?.conditionPrices?.[c]??p?.referencePrice;
+function showPrices(p){
+ get('priceFields').innerHTML=inputMoney('priceDefault','最低參考售價（每件）',p?.referencePrice??'')+
+ inputMoney('priceFee','預估銷售費用（每件）',p?.estimatedFee??'')+
+ '<details><summary>按成色設定售價</summary><small>留空沿用最低參考售價，填 0 表示零售價。</small><div class="grid2">'+
+ BATCH_CONDITIONS.map((c,i)=>inputMoney('priceC'+i,c,p?.conditionPrices?.[c]??'')).join('')+'</div></details>';
+}
+function savePrices(p){
+ function price(key){const x=get(key).value;return x===''?null:batchCents(x,'參考價或費用')/100}
+ p.referencePrice=price('priceDefault');p.estimatedFee=price('priceFee');
+ p.conditionPrices={...p.conditionPrices};
+ BATCH_CONDITIONS.forEach((c,i)=>{const v=price('priceC'+i);if(v==null)delete p.conditionPrices[c];else p.conditionPrices[c]=v});
+}
+function estimates(p,a){
+ const rows=[];
+ function add(condition,qty,cost,pending){
+  if(qty<=0)return;
+  const price=reference(p,condition),revenue=price==null?null:qty*price,fee=qty*(p.estimatedFee||0);
+  rows.push({p,condition,qty,cost,pending,price,revenue,fee,profit:price==null?null:revenue-cost-fee});
+ }
+ for(const [c,n] of Object.entries(conditionStats(p.id)))add(c,n,a.avg*n,false);
+ for(const t of productRows(db,p.id))if(t.currency==='CNY'&&t.type==='buy'&&receiptState(t)!=='已收貨')add(lineCondition(t),t.qty,paidAmount(t),true);
+ return rows;
+}
+function priceSummary(rows){
+ const priced=rows.filter(r=>r.price!=null),rev=sumRows(priced,r=>r.revenue),gross=rev-sumRows(priced,r=>r.cost),net=gross-sumRows(priced,r=>r.fee);
+ return {qty:rowCount(priced),missing:rowCount(rows)-rowCount(priced),rev,gross,net};
+}
+function priceBadge(p,a){
+ const rows=estimates(p,a).filter(r=>!r.pending),s=priceSummary(rows);
+ const loss=rows.some(r=>r.profit<-.000001);
+ return `<div class="valuation">${p.referencePrice!=null?'參考 '+yuan(p.referencePrice):'預設售價未填'}${s.qty?' · 預計利潤 '+yuan(s.net):''}${s.missing?' · '+s.missing+' 件未定價':''}${loss?'<b class="loss"> · 預計虧損</b>':''}</div>`;
+}
+function metrics(items){
+ return '<div class="metrics">'+items.map(([k,v,cls])=>`<div class="metric"><small>${esc(k)}</small><b class="${cls||''}">${esc(v)}</b></div>`).join('')+'</div>';
+}
+function forecast(){
+ const mode=get('estimateFilter').value,q=get('estimateSearch').value;
+ const rows=overview.estimates.filter(r=>searchMatches(productSearchFields(r.p),q)&&
+ (mode==='pending'?r.pending:!r.pending&&(mode==='all'||(mode==='loss'?r.profit<-.000001:r.price==null))));
+ const s=priceSummary(rows);
+ get('estimateList').innerHTML=metrics([['已定價 / 未定價',s.qty+' / '+s.missing+' 件'],['預計銷售額',yuan(s.rev)],['預計毛利',yuan(s.gross)],['預計利潤',yuan(s.net)]])+
+ '<p class="muted">只計已定價商品。預計利潤已扣每件預估銷售費用，未補的國際運費會影響結果。</p>'+
+ (rows.map(r=>`<div class="card"><div class="row"><b>${esc(r.p.name)}</b><button class="small" onclick="go('products');editProduct(${esc(JSON.stringify(r.p.id))})">改價</button></div>
+ <small>${esc(r.condition)} · ${r.qty} 件 · 單件成本 ${yuan(r.cost/r.qty)}</small>
+ ${r.price==null?'<div>未設定參考價</div>':`<div class="ledger-facts">${fact('參考價 / 單件毛利',yuan(r.price)+' / '+yuan(r.price-r.cost/r.qty))}${fact('預計銷售額',yuan(r.revenue))}${fact('預計毛利率',pct(r.revenue-r.cost,r.revenue))}${fact('預計利潤',yuan(r.profit),r.profit<0?'loss':'gain')}</div>`}</div>`).join('')||'<div class="empty">沒有符合的商品</div>');
+}
+// Old records have no sold-unit identity. Use oldest received units by condition
+// for age and source estimates only. Sales costs still come from accountInventory.
+function traceUnits(p,avg,ages,sources){
+ const queues=new Map();
+ for(const t of inventoryEvents(db,p.id,'CNY')){
+  const condition=lineCondition(t);
+  if(!queues.has(condition))queues.set(condition,[]);
+  const queue=queues.get(condition);
+  if(t.type==='buy'){queue.push({t,qty:t.qty});continue}
+  let left=t.qty,parts=[];
+  while(left>0&&queue.length){
+   const item=queue[0],qty=Math.min(left,item.qty);
+   parts.push({region:item.t.purchaseAgent?.region||'未填地區',qty});
+   item.qty-=qty;left-=qty;
+   if(!item.qty)queue.shift();
+  }
+  if(left)parts.push({region:'未分類',qty:left});
+  sources.set(t.id,parts);
+ }
+ for(const [condition,queue] of queues)for(const {t,qty} of queue){
+  const days=Math.floor((Date.parse(dateNow())-Date.parse(inventoryDate(t)))/86400000);
+  ages.push({p,condition,days,qty,cost:avg*qty,estimated:!t.receivedDate});
+ }
+}
+let overview;
+function summarize(){
+ const result={qty:0,cost:0,pending:0,paid:0,estimates:[],ages:[],sources:new Map(),sales:allSales(db)};
+ for(const p of db.products){
+  const a=productStats(p.id,'CNY');
+  result.qty+=a.qty;result.cost+=a.cost;result.pending+=a.pendingQty;result.paid+=a.pendingCost;
+  result.estimates.push(...estimates(p,a));
+  traceUnits(p,a.avg,result.ages,result.sources);
+ }
+ result.ages.sort((a,b)=>b.days-a.days);
+ return result;
+}
+function renderAge(){
+ const ranges=[[0,30],[31,60],[61,90],[91,180],[181,Infinity]];
+ const filter=Number(get('ageFilter').value);
+ const rows=overview.ages.filter(r=>r.days>=filter);
+ get('ageData').innerHTML='<div class="card">'+ranges.map(([lo,hi])=>{
+  const list=overview.ages.filter(r=>r.days>=lo&&r.days<=hi);
+  return fact(hi===Infinity?'超過 180 天':lo+'–'+hi+' 天',rowCount(list)+' 件 · '+yuan(sumRows(list,r=>r.cost)));
+ }).join('')+'</div><div class="card">'+(rows.map(r=>`<div class="item">${fact(r.p.name,(r.estimated?'約 ':'')+r.days+' 天')}<small>${esc(r.condition)} · ${r.qty} 件 · ${yuan(r.cost)}</small></div>`).join('')||'暫無商品')+'</div>';
+}
+function monthStats(month){
+ const sales=overview.sales.filter(s=>s.date.startsWith(month));
+ const buy=sumRows(db.tx.filter(t=>t.currency==='CNY'&&t.type==='buy'&&t.date.startsWith(month)),baseAmount)+
+ sumRows(freightBoxes(db).filter(b=>b.date.startsWith(month)),b=>b.totalCents/100);
+ return {buy,rev:sumRows(sales,s=>s.rev),gross:sumRows(sales,s=>s.rev-s.cogs),fee:sumRows(sales,s=>s.fee),profit:sumRows(sales,s=>s.profit)};
+}
+function renderStats(){
+ const range=get('statRange').value,s=calcPeriod('CNY',range);
+ const fee=sumRows(overview.sales.filter(o=>periodOK(o.date,range)),o=>o.fee);
+ get('statsBody').innerHTML=metrics([['銷售收入',yuan(s.sell)],['採購支出',yuan(s.buy)],['商品成本',yuan(s.cogs)],['商品毛利',yuan(s.profit)],['銷售支出',yuan(fee)],['銷售利潤',yuan(s.profit-fee),'gain']])+
+ '<p>現金淨流入 '+yuan(s.sell-s.buy-fee)+'</p><small>採購支出已含國際運費 '+yuan(s.international)+'。銷售支出按銷售日扣除。</small>';
+ const months=[...new Set([...db.tx.filter(t=>t.currency==='CNY'),...freightBoxes(db)].map(t=>t.date.slice(0,7)))].sort().reverse();
+ get('monthlyTable').innerHTML=months.map(month=>{
+  const m=monthStats(month);
+  return `<details class="item"><summary>${month}　利潤 ${yuan(m.profit)}</summary>${fact('採購支出',yuan(m.buy))}${fact('銷售收入',yuan(m.rev))}${fact('商品毛利',yuan(m.gross))}${fact('銷售支出',yuan(m.fee))}${fact('現金淨流入',yuan(m.rev-m.buy-m.fee))}</details>`;
+ }).join('')||'<p class="muted">尚無交易</p>';
+ rankings();
+}
+function rankings(){
+ const mode=get('rankBy').value,groups=new Map();
+ const map=new Map(db.products.map(p=>[p.id,p]));
+ const costs=new Map();
+ for(const p of db.products)for(const sale of accountInventory(db,p.id,'CNY').sales)costs.set(sale.t.id,sale.cogs);
+ for(const o of overview.sales){
+  if(!periodOK(o.date,get('statRange').value))continue;
+  for(const t of o.rows){
+   const p=map.get(t.pid),rev=t.qty*t.price;
+   const expense=o.fee*(o.rev?rev/o.rev:t.qty/rowCount(o.rows));
+   const net=rev-costs.get(t.id)-expense;
+   const parts=mode==='region'?overview.sources.get(t.id)||[]:[{qty:t.qty}];
+   for(const part of parts){
+    const key=({channel:o.meta.channel,region:part.region,role:p?.character,series:p?.series})[mode]||(['top','count','loss'].includes(mode)?p?.name:'未分類');
+    const g=groups.get(key)||{key,qty:0,net:0,rev:0};
+    g.qty+=part.qty;g.net+=net*part.qty/t.qty;g.rev+=rev*part.qty/t.qty;groups.set(key,g);
+   }
+  }
+ }
+ const list=[...groups.values()].filter(g=>mode!=='loss'||g.net<-.000001).sort((a,b)=>mode==='count'?b.qty-a.qty:mode==='loss'?a.net-b.net:b.net-a.net);
+ get('rankRows').innerHTML=(list.map((g,i)=>`<div class="item">${fact((i+1)+'　'+g.key,yuan(g.net),g.net<0?'loss':'gain')}<small>${g.qty} 件 · 收入 ${yuan(g.rev)} · 利潤率 ${pct(g.net,g.rev)}</small></div>`).join('')||'<div class="empty">暫無排行</div>')+
+ '<small>按銷售收入比例分配整單支出，零收入按件數。'+(mode==='region'?'地區按同成色最早收貨推估，非實物追蹤。':'')+'</small>';
+}
+
+const SNAP=KEY+'_undo',LAST=KEY+'_exported';
+let savedText=localStorage.getItem(KEY);
+function commitData(next,snapshot=false){
+ if(readFailure)throw Error('本機資料讀取異常，已停止寫入。請先保存原始資料。');
+ if(savedText!==localStorage.getItem(KEY))throw Error('其他分頁已更新資料，請重新載入後再操作。');
+ const payload=JSON.stringify(next);
+ if(snapshot&&savedText){
+  try{localStorage.setItem(SNAP,savedText)}
+  catch(e){if(e.name!=='QuotaExceededError')throw e;throw Error('無法保存回退快照。請先匯出備份並檢查手機空間。')}
+ }
+ try{localStorage.setItem(KEY,payload)}
+ catch(e){
+  if(e.name!=='QuotaExceededError')throw e;
+  throw Error('儲存空間不足，未更新。請先匯出備份並檢查空間。');
+ }
+ savedText=payload;db=next;
+}
+function downloadBackup(text,name){
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name+'_'+dateNow()+'.json';
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+function exportData(){
+ if(readFailure){downloadBackup(localStorage.getItem(KEY),'原始資料');return}
+ downloadBackup(JSON.stringify(db,null,2),'小倉庫備份');
+ localStorage.setItem(LAST,String(Date.now()));renderBackup();renderHome();toast('已開始匯出，請確認下載完成');
+}
+function audit(data){
+ const errors=[],warn=[];
+ if(!data||!Array.isArray(data.products)||!Array.isArray(data.tx))throw Error('請選擇完整備份 JSON。');
+ for(const k of ['saleOrders','importedBatches','freightBoxes','purchaseAgents'])if(data[k]!=null&&!Array.isArray(data[k]))throw Error('備份欄位格式錯誤 '+k);
+ function ids(rows,label){
+  const seen=new Set();
+  for(const r of rows){
+   if(!r?.id||seen.has(r.id))errors.push(label+' ID 缺失或重複');
+   seen.add(r?.id);
+  }
+  return seen;
+ }
+ for(const a of data.purchaseAgents||[])if(!a||typeof a.region!=='string'||typeof a.name!=='string')errors.push('代購名單異常');
+ const pids=ids(data.products,'商品'),sids=ids(data.saleOrders||[],'銷售單');
+ ids(data.tx,'交易');ids(data.freightBoxes||[],'包裹');ids(data.importedBatches||[],'批次');
+ const nonnegative=v=>Number.isFinite(v)&&v>=0;
+ const names=new Set(),txById=new Map(),used=new Map(),signatures=new Set(),dates=new Map();
+ for(const b of data.importedBatches||[])if(b.name!=null&&typeof b.name!=='string')errors.push('批次名稱異常');
+ for(const p of data.products){
+  if(typeof p.name!=='string'||!p.name.trim()||(p.nameAliases&&!Array.isArray(p.nameAliases))||[p.series,p.character,p.category].some(x=>x!=null&&typeof x!=='string'))errors.push('商品欄位異常');
+  const k=JSON.stringify([p.name,p.category]);
+  if(names.has(k))warn.push('同名同分類商品 '+p.name);names.add(k);
+  if([p.referencePrice,p.estimatedFee,...Object.values(p.conditionPrices||{})].some(v=>v!=null&&!nonnegative(v)))errors.push('參考價格式異常');
+ }
+ for(const t of data.tx){
+  txById.set(t.id,t);
+  if(t.fees&&BATCH_FEE_KEYS.some(k=>!nonnegative(t.fees[k]??0)))errors.push('進貨費用異常');
+  if(!pids.has(t.pid)||!['buy','sell'].includes(t.type)||!Number.isSafeInteger(t.qty)||t.qty<=0||
+   !validBatchDate(t.date)||!nonnegative(t.price)||!nonnegative(t.extra??0)||!['CNY','TWD'].includes(t.currency)||
+   (t.receivedDate&&!validBatchDate(t.receivedDate))||(t.receivedEffectiveDate&&!validBatchDate(t.receivedEffectiveDate)))errors.push('交易欄位異常 '+t.id);
+  if(t.saleId){
+   if(!sids.has(t.saleId)||t.type!=='sell'||t.currency!=='CNY'||(dates.has(t.saleId)&&dates.get(t.saleId)!==t.date))errors.push('銷售單關聯異常');
+   dates.set(t.saleId,t.date);
+  }
+  const sig=JSON.stringify([t.type,t.date,t.pid,t.condition,t.qty,t.price,t.note,t.created]);
+  if(signatures.has(sig)&&!t.detailGroup)warn.push('疑似重複交易 '+t.date);
+  signatures.add(sig);
+ }
+ for(const o of data.saleOrders||[])if(!dates.has(o.id)||Object.values(o.expenses||{}).some(v=>!nonnegative(v)))errors.push('銷售費用或關聯異常');
+ for(const b of freightBoxes(data)){
+  if(!validBatchDate(b.date)||!Array.isArray(b.allocations)||!Number.isSafeInteger(b.totalCents)||b.totalCents<=0||sumRows(b.allocations,a=>a.cents)!==b.totalCents)throw Error('包裹金額或日期不符');
+  const seen=new Set();
+  for(const a of b.allocations){
+   const t=txById.get(a.txId),n=(used.get(a.txId)||0)+a.qty;
+   if(!t||seen.has(a.txId)||t.type!=='buy'||t.currency!=='CNY'||!Number.isSafeInteger(a.qty)||a.qty<=0||n>t.qty||!Number.isSafeInteger(a.cents)||a.cents<0)errors.push('包裹關聯或數量異常');
+   used.set(a.txId,n);seen.add(a.txId);
+  }
+ }
+ if(!errors.length)for(const p of data.products)if([...deficits(data,p.id,'CNY').values()].some(v=>v>0))warn.push('歷史庫存不足 '+p.name);
+ return {errors:[...new Set(errors)],warn:[...new Set(warn)]};
+}
+function previewRestore(data){
+ const {errors,warn}=audit(data);
+ if(errors.length)throw Error(errors.join('、'));
+ // Validate derived views before committing anything.
+ allSales(data);getOrders(data);
+ const cny=data.tx.filter(t=>t.currency==='CNY');
+ const cost=sumRows(cny.filter(t=>t.type==='buy'),t=>paidAmount(t,data)),rev=sumRows(cny.filter(t=>t.type==='sell'),t=>t.qty*t.price);
+ const caption='備份有 '+data.products.length+' 款、'+data.tx.length+' 筆交易、'+freightBoxes(data).length+' 個包裹。\n採購 '+yuan(cost)+' · 銷售 '+yuan(rev)+'\n';
+ if(!confirm(caption+warn.slice(0,4).join('\n')+'\n會覆蓋目前 '+db.products.length+' 款、'+db.tx.length+' 筆交易，並清除草稿。確定還原？'))return;
+ commitData(data,true);
+ localStorage.removeItem(DRAFT_KEY);localStorage.removeItem(LAST);
+ location.reload();
+}
+async function importData(e){
+ const file=e.target.files[0];e.target.value='';
+ if(!file)return;
+ try{previewRestore(JSON.parse(await file.text()))}catch(err){alert('還原失敗。'+err.message)}
+}
+function discardSnapshot(){
+ if(confirm('只刪除本機快照以釋放空間？請先備份。當前庫存不會變動。')){
+  localStorage.removeItem(SNAP);renderBackup();
+ }
+}
+function restoreSnapshot(){
+ try{previewRestore(JSON.parse(localStorage.getItem(SNAP)))}catch(e){alert(e.message)}
+}
+function needsExport(){
+ const last=Number(localStorage.getItem(LAST));
+ return (db.tx.length||db.products.length)&&(!last||Date.now()-last>7*86400000);
+}
+function renderBackup(){
+ const last=Number(localStorage.getItem(LAST)),snap=localStorage.getItem(SNAP);
+ const size=[KEY,SNAP,DRAFT_KEY].reduce((n,k)=>n+new Blob([localStorage.getItem(k)||'']).size,0);
+ get('backupStatus').innerHTML=`<b>上次匯出　${last?new Date(last).toLocaleString('zh-TW'):'尚未匯出'}</b><p class="muted">本機資料約 ${(size/1024).toFixed(1)} KB（含草稿及快照）</p>
+ <button onclick="checkRecords()">檢查資料</button> ${snap?'<button onclick="restoreSnapshot()">還原上次快照</button> <button class="small danger" onclick="discardSnapshot()">刪除快照</button>':''}
+ <p class="muted">重要操作前保留一份本機快照，下一次會替換。清除網站資料也會刪除快照，請另存完整備份。</p><div id="auditResult"></div>`;
+}
+function checkRecords(){
+ try{
+  const {errors,warn}=audit(db);
+  get('auditResult').textContent=[...errors,...warn].join(' · ')||'未發現重複 ID、異常金額、包裹關聯或歷史缺貨問題。';
+ }catch(e){get('auditResult').textContent=e.message}
+}
+
+// Draft selections are independent of the filters and never count as paid freight.
+const DRAFT_KEY=KEY+'_draft4';
+let freightStep=0,draftReady=false;
+function stepFreight(step,scroll=true){
+ freightStep=step;
+ for(let i=0;i<3;i++){
+  get('freightStage'+i).hidden=i!==step;
+  get('step'+i).classList.toggle('chosen',i===step);
+ }
+ get('freightNavigation').hidden=step===2;
+ get('nextStage').textContent=step===0?'設定分攤 · '+freightChoices.size+' 筆':'核對整箱費用';
+ renderFreightSelected();
+ if(scroll)window.scrollTo(0,0);
+}
+function storeFreight(){
+ if(!draftReady)return;
+ const draft={editId:freightEditingId,step:freightStep,name:get('freightName').value,total:get('freightTotal').value,date:get('freightDate').value,entries:[...freightChoices]};
+ get('nextStage').textContent=freightStep===0?'設定分攤 · '+freightChoices.size+' 筆':'核對整箱費用';
+ try{
+  if(draft.entries.length||draft.name||draft.total||draft.editId){
+   localStorage.setItem(DRAFT_KEY,JSON.stringify(draft));get('draftStatus').textContent='草稿已存於本機';
+  }else{localStorage.removeItem(DRAFT_KEY);get('draftStatus').textContent=''}
+ }catch(e){get('draftStatus').textContent='草稿未存，請檢查空間'}
+}
+function loadFreight(){
+ let draft;
+ try{draft=JSON.parse(localStorage.getItem(DRAFT_KEY))}catch{}
+ if(draft&&Array.isArray(draft.entries)&&(!draft.editId||freightBoxes(db).some(b=>b.id===draft.editId))){
+  freightEditingId=draft.editId;
+  freightChoices=new Map(draft.entries.filter(([id])=>freightTx(id)));
+  get('freightName').value=draft.name;get('freightDate').value=draft.date;get('freightTotal').value=draft.total;
+  if(freightEditingId)get('freightEditorTitle').textContent='編輯國際包裹';
+  freightStep=draft.step||0;
+ }
+ draftReady=true;
+ stepFreight(freightStep,false);
+}
+const agentKey=a=>JSON.stringify([a?.region,a?.name]);
+function agentList(){
+ const directory=new Map();
+ for(const a of [...(db.purchaseAgents||[]),...db.tx.map(t=>t.purchaseAgent)])if(a?.name&&a.region)directory.set(agentKey(a),a);
+ return [...directory.values()];
+}
+function freightFilters(reset=false){
+ const region=get('boxRegion'),agent=get('boxAgent');
+ const r=reset?'':region.value,a=reset?'':agent.value,list=agentList();
+ region.innerHTML='<option value="">全部地區</option>'+optionsHTML([...new Set(list.map(x=>x.region))]);
+ region.value=r;if(region.selectedIndex<0)region.value='';
+ agent.innerHTML='<option value="">全部代購</option>'+list.filter(x=>!region.value||x.region===region.value).map(x=>`<option value="${esc(agentKey(x))}">${esc(agentLabel(x))}</option>`).join('');
+ agent.value=a;if(agent.selectedIndex<0)agent.value='';
+}
+function matchesFreight(t,q){
+ if(!t)return false;
+ if(!q)return true;
+ return searchMatches([...productSearchFields(db.products.find(p=>p.id===t.pid)),freightOrderName(t),agentLabel(t.purchaseAgent),t.note,t.date,t.condition],q);
+}
+function freightCandidates(){
+ const q=get('freightSearch').value,from=get('freightFrom').value,to=get('freightTo').value;
+ const a=get('boxAgent').value,r=get('boxRegion').value;
+ return db.tx.filter(t=>t.type==='buy'&&(!from||t.date>=from)&&(!to||t.date<=to)&&
+ (!r||t.purchaseAgent?.region===r)&&(!a||agentKey(t.purchaseAgent)===a)&&
+ (q||freightEligibility(t).ok||freightChoices.has(t.id))&&matchesFreight(t,q))
+ .sort((a,b)=>b.date.localeCompare(a.date)||(b.created||0)-(a.created||0));
+}
+function oldAllocation(data,boxId,txId){
+ return freightBoxes(data).find(b=>b.id===boxId)?.allocations.find(a=>a.txId===txId)?.qty||0;
+}
+function freightEligibility(t){
+ const avail=availableFreightQty(t,db,freightEditingId);
+ if(t.currency!=='CNY')return {avail,ok:false,reason:'舊外幣'};
+ if(hasBaseInternational(t)){
+  const old=oldAllocation(db,freightEditingId,t.id);
+  return {avail:old,ok:old>0,reason:'已含國際運費'};
+ }
+ return {avail,ok:avail>0,reason:avail?'':'已分攤'};
+}
+
+let activeAgents=[];
+function renderAgents(){
+ activeAgents=agentList();
+ get('agentList').innerHTML=activeAgents.map((a,i)=>{
+  const rows=db.tx.filter(t=>t.type==='buy'&&agentKey(t.purchaseAgent)===agentKey(a)&&t.currency==='CNY');
+  const stats=ORDER_STATES.map(s=>[s,rowCount(rows.filter(t=>receiptState(t)===s))+' 件']);
+  return `<div class="card"><div class="row"><b>${esc(agentLabel(a))}</b><button class="small" onclick="changeAgent(${i})">改名／合併</button></div>
+   <p>採購 ${rowCount(rows)} 件 · 含費用 ${yuan(sumRows(rows,t=>paidAmount(t)))}</p>
+   ${metrics(stats)}<p class="muted">代購費 ${yuan(sumRows(rows,t=>Number(t.fees?.proxy||0)))} · 國際運費 ${yuan(sumRows(rows,t=>Number(t.fees?.internationalShipping||0)+extraFreight(t)))}</p>
+   <div class="actions"><button class="small" onclick="agentOrders(${i},'all')">全部訂單</button><button class="small" onclick="agentOrders(${i},'pending')">待收商品</button><button class="small primary" onclick="agentBox(${i})">選貨裝箱</button></div></div>`;
+ }).join('')||'<div class="card empty">在進貨或採購訂單填寫代購，儲存後就會出現在這裡。</div>';
+}
+function agentOrders(i,filter){
+ cancelOrderEdit();
+ get('orderSearch').value='';get('orderFilter').value=filter;
+ orderAgent=activeAgents[i];renderOrders();go('orders');
+}
+function agentBox(i){
+ clearFreightSearch();get('boxRegion').value=activeAgents[i].region;freightFilters();
+ get('boxAgent').value=agentKey(activeAgents[i]);renderFreightPicker();go('freight');stepFreight(0);
+}
+let orderAgent=null,agentEditing;
+function changeAgent(i){
+ agentEditing=activeAgents[i];get('agentEdit').hidden=false;
+ get('agentName').value=agentEditing.name;get('agentRegion').value=agentEditing.region;
+ get('agentEdit').scrollIntoView({block:'start'});
+}
+function saveAgent(){
+ try{
+  const a={region:get('agentRegion').value.trim(),name:get('agentName').value.trim()};
+  if(!a.region||!a.name)throw Error('請填地區及名字');
+  const old=agentKey(agentEditing),key=agentKey(a);
+  if(old===key){get('agentEdit').hidden=true;return}
+  const list=agentList().filter(x=>agentKey(x)!==old),merge=list.some(x=>agentKey(x)===key);
+  if(!confirm((merge?'合併至現有代購 ':'更名為 ')+agentLabel(a)+'？所有相關採購會一起更新。'))return;
+  const next=structuredClone(db);
+  for(const t of [...next.tx,...(next.importedBatches||[])])if(agentKey(t.purchaseAgent)===old)t.purchaseAgent=a;
+  next.purchaseAgents=merge?list:[...list,a];
+  commitData(next,true);
+  orderAgent=null;cancelOrderEdit();
+  for(const prefix of ['tx','batch']){
+   try{const selected=readAgent(prefix);setupAgent(prefix,agentKey(selected)===old?a:selected)}catch{}
+  }
+  get('agentEdit').hidden=true;renderAll();toast('已更新代購');
+ }catch(e){toast(e.message)}
+}
+
+const icons={
+ home:'M3 10l9-7 9 7v10H3z M9 20v-7h6v7',
+ products:'M3 7l9-4 9 4v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10 M7 5l9 5',
+ orders:'M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6M9 12h5',
+ mine:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21a8 7 0 0 1 16 0',
+ trade:'M3 12h5l2 3h4l2-3h5v8H3zM3 12l3-6h1m10 0h1l3 6M12 2v8m-3-3l3 3 3-3',
+ sell:'M4 8h16l1 13H3zM8 10V6a4 4 0 0 1 8 0v4m-7 4q3 4 6 0',
+ freight:'M2 5h12v12H8m-4 0H2V5m12 4h4l4 5v3h-2m-4 0h-2 M8 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0m12 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+ stats:'M4 3v17h17M9 15v-4m5 4V5m5 10V8',
+ backup:'M6 3h12l3 4v13H3V7zM3 7h18m-9 3v7m-3-3l3 3 3-3',
+ plus:'M4 12h16M12 4v16',chevron:'M9 6l6 6-6 6',
+ valuation:'M3 11V4h8l10 10-7 7zM8 8h.5',
+ age:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 6v6l4 2',
+ agents:'M14 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M3 20a7 6 0 0 1 14 0m0-15q5 3 0 6m1 3q4 2 3 6',
+ batch:'M3 4h18v16H3zM3 10h18M9 10v10m6-10v10M3 15h18'
+};
+function icon(key){return `<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="${icons[key]}"/></svg>`}
+const navLabels={home:'首頁',products:'倉庫',plus:'新增',orders:'訂單',mine:'我的',trade:'新增採購',sell:'新增銷售',sales:'銷售訂單',batch:'批量入庫',freight:'國際運費',agents:'代購管理',valuation:'庫存預計收益',age:'庫齡分析',stats:'財務統計',backup:'資料與備份'};
+let currentTab='home',toastTimer;
+function toast(msg){
+ const el=get('toast');el.textContent=msg;el.hidden=false;
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,3200);
+}
+function go(tab){
+ if(get('createMenu').open)get('createMenu').close();
+ if(tab==='plus'){get('createMenu').showModal();return}
+ if(tab==='sell'&&!saleDraft){startSale();return}
+ currentTab=tab;
+ document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===tab));
+ get('orderTabs').hidden=!['orders','sales'].includes(tab);
+ get('appName').textContent=({age:'庫齡分析',valuation:'庫存預計收益',stats:'財務統計',agents:'代購管理',trade:'新增採購',products:'商品倉庫',backup:'資料與備份'})[tab]||'小倉庫';
+ const active=['sales','orders'].includes(tab)?'orders':['sell','trade','batch','freight'].includes(tab)?'plus':['home','products'].includes(tab)?tab:'mine';
+ document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('selected',b.dataset.tab===active));
+ document.querySelectorAll('#orderTabs button').forEach(b=>b.classList.toggle('chosen',b.dataset.tab===tab));
+ if(tab==='stats')renderStats();
+ if(tab==='valuation')forecast();
+ if(tab==='age')renderAge();
+ if(tab==='agents')renderAgents();
+ if(tab==='sales')renderSales();
+ if(tab==='sell')drawSaleLines();
+ if(tab==='trade'){get('txType').value='buy';toggleExtra()}
+ window.scrollTo(0,0);
+}
+function navButton(key,label=navLabels[key]){
+ return `<button data-tab="${key}" onclick="go('${key}')"><span>${icon(key)}</span>${label}</button>`;
+}
+function setupNav(){
+ get('bottomNav').innerHTML=['home','products','plus','orders','mine'].map(k=>navButton(k)).join('');
+ get('mineLinks').innerHTML=['stats','valuation','age','agents','freight','batch','backup'].map(k=>navButton(k)).join('');
+ get('createLinks').innerHTML=['trade','sell','batch','freight'].map(k=>navButton(k)).join('');
+ get('createMenu').onclick=e=>{if(e.target===get('createMenu'))get('createMenu').close()};
+ go('home');
+}
+function jumpPrice(mode){
+ get('estimateFilter').value=mode;get('estimateSearch').value='';go('valuation');
+}
+function taskButton(key,title,number,action){
+ return `<button class="task" onclick="${action}">${icon(key)}<span>${title}</span><b>${number}</b>${icon('chevron')}</button>`;
+}
+function renderHome(){
+ const month=get('homeMonth').value||dateNow().slice(0,7),prev=new Date(month+'-01T12:00:00Z');
+ get('monthLabel').textContent=month.slice(0,4)+' 年 '+Number(month.slice(5))+' 月';
+ prev.setUTCMonth(prev.getUTCMonth()-1);
+ const s=monthStats(month),last=monthStats(prev.toISOString().slice(0,7)),diff=s.profit-last.profit;
+ const a=overview,est=priceSummary(a.estimates.filter(r=>!r.pending));
+ const due=sumRows(db.tx.filter(t=>t.type==='buy'&&t.currency==='CNY'&&!hasBaseInternational(t)),t=>availableFreightQty(t));
+ const trend=diff===0?'與上月持平':'較上月 '+(diff>0?'＋':'−')+yuan(Math.abs(diff));
+ const old=rowCount(a.ages.filter(r=>r.days>90)),waiting=getOrders().filter(o=>o.qty>o.receivedQty).length;
+ get('homeNumbers').innerHTML=`<small>銷售利潤</small><div class="hero-price">${yuan(s.profit)}</div><small>${trend}</small>`;
+ get('homeCash').innerHTML=`<div><small>銷售收入</small><b>${yuan(s.rev)}</b></div><div><small>採購支出</small><b>${yuan(s.buy)}</b></div><div><small>銷售支出</small><b>${yuan(s.fee)}</b></div>`;
+ get('shortcuts').innerHTML=navButton('trade','記採購')+navButton('sell','記銷售')+navButton('freight','分運費')+navButton('stats','看報表');
+ get('assets').innerHTML=`<div class="row"><h3>庫存資產</h3><button class="link" onclick="jumpPrice('all')">查看明細 ›</button></div>
+ <small>總資金占用</small><strong>${yuan(a.cost+a.paid)}</strong>
+ <div class="stock-strip"><i style="width:${a.cost+a.paid?100*a.cost/(a.cost+a.paid):0}%"></i></div>
+ <div class="grid2"><div><small>現貨 · ${a.qty} 件</small><b>${yuan(a.cost)}</b></div><div><small>待收貨 · ${a.pending} 件</small><b>${yuan(a.paid)}</b></div></div>
+ <div class="forecast-line"><div class="row"><b>現貨預計利潤</b><b class="${est.net<0?'loss':'gain'}">${est.qty?yuan(est.net):'—'}</b></div>
+ <small>${est.qty} 件已定價 · 預計銷售額 ${yuan(est.rev)} · 毛利率 ${pct(est.gross,est.rev)}</small></div>`;
+ get('tasks').innerHTML=taskButton('orders','待收貨訂單',waiting+' 筆',"get('orderFilter').value='pending';orderAgent=null;get('orderSearch').value='';renderOrders();go('orders')")+
+ taskButton('freight','待核對國際運費',due+' 件',"go('freight');stepFreight(0)")+
+ taskButton('age','庫齡超過 90 天',old+' 件',"get('ageFilter').value='91';go('age')")+
+ taskButton('valuation','未定價現貨',est.missing+' 件',"jumpPrice('missing')")+
+ (needsExport()?taskButton('backup','建議匯出備份','前往',"go('backup')"):'');
+ const recent=[...getOrders().filter(o=>o.currency==='CNY').map(o=>({date:o.date,label:o.name,amount:-o.total,tab:'orders',sub:'採購含運'})),
+ ...a.sales.map(o=>({date:o.date,label:o.rows.map(t=>productName(t.pid)).join('、'),amount:o.rev,tab:'sales',sub:'銷售'}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
+ get('recent').innerHTML=recent.map(r=>`<button class="task" onclick="go('${r.tab}')"><span>${esc(r.label)}<small>${esc(r.date)} · ${r.sub}</small></span>${yuan(r.amount)}</button>`).join('')||'<p class="muted">點下方 ＋ 記錄第一筆交易</p>';
+}
+function renderAll(){
+ if(scanRoles(db)){try{commitData(db)}catch(e){toast(e.message)}}
+ indexStock();overview=summarize();
+ refreshAgentPickers();renderOrders();renderBatchHistory();renderFreight();renderProducts();renderHome();renderTxProductPicker();renderBackup();
+ get('dataCounts').textContent='商品 '+db.products.length+' 款 · 交易 '+db.tx.length+' 筆 · 包裹 '+freightBoxes(db).length+' 個';
+ if(currentTab==='agents')renderAgents();
+ if(currentTab==='sales')renderSales();
+ if(currentTab==='stats')renderStats();
+}
+
+setupNav();
+if(readFailure)get('home').insertAdjacentHTML('afterbegin','<div class="notice">本機原始資料異常，已暫停寫入。<button onclick="exportData()">下載原始資料</button></div>');
+get('homeMonth').value=dateNow().slice(0,7);
 setupAgent('tx');setupAgent('batch');
-get('freightDate').value=dateNow();toggleExtra();renderAll();
+get('freightDate').value=dateNow();toggleExtra();freightFilters();loadFreight();renderAll();
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
 </script></body></html>
